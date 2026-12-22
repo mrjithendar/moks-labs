@@ -1,0 +1,13 @@
+MOKS-Labs L08  2026-12-22T10:45:18Z  worker-4 desktop
+postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) | barman-cloud-backup 3.10.0 | rclone v1.76.1
+database 1.07 GB, 3,250,000 rows. Not measured: Kubernetes, the operator, image pulls, networked object storage
+
+condition         trial  outcome   RTO s   RPO s  lost  data match
+last-wal-archived     1   usable    35.2     1.4     0  True
+abrupt                1   usable    29.5    68.1   605  True
+last-wal-archived     2   usable    28.0     1.5     0  True
+abrupt                2   usable    22.0    76.6   687  True
+last-wal-archived     3   usable    25.4     1.2     0  True
+abrupt                3   usable    28.2    83.0   714  True
+last-wal-archived: median RTO 28.0 s, median RPO 1.4 s, 3 of 3 usable
+abrupt: median RTO 28.2 s, median RPO 76.6 s, 3 of 3 usable

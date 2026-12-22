@@ -6,7 +6,7 @@ All data is synthetic. The logins in the code are fixed test values for throwawa
 | Part | What it measures | Status |
 | --- | --- | --- |
 | [`cloudnativepg/`](cloudnativepg/) | A full restore through the operator, in a one-node k3s cluster | 12 of 12 restores measured, results in [`results/`](results/) |
-| [`desktop/`](desktop/) | PostgreSQL's own restore, with no Kubernetes, on an Ubuntu desktop | Results not added yet |
+| [`desktop/`](desktop/) | PostgreSQL's own restore, with no Kubernetes, on an Ubuntu desktop | 6 of 6 restores measured, results in [`desktop/`](desktop/#results) |
 
 The two parts measure different things and use different PostgreSQL versions, so don't mix their numbers.
 
