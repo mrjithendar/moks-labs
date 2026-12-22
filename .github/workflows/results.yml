@@ -1,0 +1,19 @@
+name: Results follow from raw data
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  results:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The check itself catches bad labs
+        run: python3 checks/results.py --test
+      - name: Every lab in the format of TEMPLATE.md keeps to it
+        run: python3 checks/results.py
