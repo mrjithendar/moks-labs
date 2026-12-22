@@ -1,0 +1,26 @@
+MADE-UP NUMBERS: they only check that the report follows from the raw files. Nothing here was measured.
+
+Series and cost, the median of the trials
+  rule           trials  scraped     kept   active   fewer  memory MB       (range)  CPU %
+  none                2     1000     1000     1000    0.0%      115.0   110.0-120.0   10.0
+  drop-internal       2     1000      400      400   60.0%      106.0   104.0-108.0   10.0
+  allowlist           2     1000      200      200   80.0%      103.0   102.0-104.0   10.0
+  labeldrop           2     1000     1000      950    5.0%      114.2   109.5-119.0   10.0
+
+What the dashboards ask, answered in how many trials
+  rule             requests     errors       mean        p95 cache_hits   cache hits, against the true number
+  none                  2/2        2/2        2/2        2/2        2/2   right in 2 of 2
+  drop-internal         2/2        2/2        2/2        2/2        2/2   right in 2 of 2
+  allowlist             2/2        2/2        2/2        0/2        2/2   right in 2 of 2
+  labeldrop             2/2        2/2        2/2        2/2        2/2   right in 0 of 2
+
+Samples Prometheus refused as duplicates
+  none           0, 0
+  drop-internal  0, 0
+  allowlist      0, 0
+  labeldrop      50, 50
+
+Raw files (SHA-256)
+  trials.csv  6da469bf0309d616791c125f7b628f1de826d00ab6e159386c75afe419fd7750
+
+How many series a rule removes follows from the made-up fleet. It is not a figure for any real system.
