@@ -26,3 +26,20 @@ jobs:
         run: |
           python3 -m compileall -q postgresql-recovery
           bash -n postgresql-recovery/cloudnativepg/all.sh
+      - name: Every lab.json names its commands and files that exist
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, re
+          ids = set()
+          for path in sorted(pathlib.Path(".").glob("**/lab.json")):
+              test = json.loads(path.read_text())
+              assert re.fullmatch(r"[a-z0-9][a-z0-9-]{1,59}", test["id"]) and test["id"] not in ids, f"{path}: id"
+              ids.add(test["id"])
+              assert test["title"] and 0 < test["minutes"] <= test["timeout_minutes"], f"{path}: title or time"
+              for command in test["run"]:
+                  assert command and all(isinstance(part, str) for part in command), f"{path}: run"
+                  for part in command:
+                      if part.endswith((".py", ".sh")):
+                          assert (path.parent / part).is_file(), f"{path}: {part} is missing"
+              print(path, "ok")
+          EOF

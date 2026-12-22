@@ -1,0 +1,13 @@
+{
+  "id": "postgresql-restore",
+  "title": "PostgreSQL restore from an object store, without Kubernetes",
+  "articles": ["k3s-postgresql-disaster-recovery-measured-restore-time"],
+  "needs": ["rclone", "barman-cloud-backup", "/usr/lib/postgresql/*/bin/postgres"],
+  "minutes": 25,
+  "timeout_minutes": 90,
+  "min_free_gb": 8,
+  "run": [
+    ["python3", "restore_lab.py", "run"],
+    ["python3", "restore_lab.py", "report"]
+  ]
+}

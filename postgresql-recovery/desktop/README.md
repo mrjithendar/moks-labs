@@ -13,6 +13,8 @@ python3 restore_lab.py run       # 1 GB, 3 trials for each kind of failure
 python3 restore_lab.py report    # the results as one table
 ```
 
+[`lab.json`](lab.json) is the same test for a lab desktop that runs it by itself.
+
 `send` is only for the owner of this lab: it hands the table and a picture of the terminal to their own site, and asks
 first.
 
