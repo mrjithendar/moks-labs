@@ -24,22 +24,39 @@ jobs:
           cmp "$RUNNER_TEMP/out/summary.json" results/summary.json
       - name: The scripts parse
         run: |
-          python3 -m compileall -q postgresql-recovery
-          bash -n postgresql-recovery/cloudnativepg/all.sh
-      - name: Every lab.json names its commands and files that exist
+          git ls-files -z '*.py' | xargs -0 python3 -m py_compile
+          git ls-files -z '*.sh' | xargs -0 -r -n 1 bash -n
+      - name: No keys, addresses, administrator commands or downloads, and every lab.json is complete
+        run: |
+          python3 checks/test_safety.py
+          python3 checks/safety.py
+  # The short tests, the way the lab desktop runs them. PostgreSQL recovery takes 25 minutes and its own tools, so it
+  # runs on the desktop only.
+  test:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [bash-error-handling, linux-disk-full, nodejs-streams, shell-vs-python, terraform-state-secrets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get Terraform and check it against its published checksum
+        if: matrix.folder == 'terraform-state-secrets'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
+          echo "c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510  $RUNNER_TEMP/terraform.zip" | sha256sum --check
+          mkdir "$RUNNER_TEMP/bin"
+          unzip -q "$RUNNER_TEMP/terraform.zip" terraform -d "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Run the commands of lab.json
+        working-directory: ${{ matrix.folder }}
         run: |
           python3 - <<'EOF'
-          import json, pathlib, re
-          ids = set()
-          for path in sorted(pathlib.Path(".").glob("**/lab.json")):
-              test = json.loads(path.read_text())
-              assert re.fullmatch(r"[a-z0-9][a-z0-9-]{1,59}", test["id"]) and test["id"] not in ids, f"{path}: id"
-              ids.add(test["id"])
-              assert test["title"] and 0 < test["minutes"] <= test["timeout_minutes"], f"{path}: title or time"
-              for command in test["run"]:
-                  assert command and all(isinstance(part, str) for part in command), f"{path}: run"
-                  for part in command:
-                      if part.endswith((".py", ".sh")):
-                          assert (path.parent / part).is_file(), f"{path}: {part} is missing"
-              print(path, "ok")
+          import json, subprocess
+          for command in json.load(open("lab.json"))["run"]:
+              subprocess.run(command, check=True)
           EOF

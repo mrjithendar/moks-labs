@@ -1,0 +1,10 @@
+{
+  "id": "bash-error-handling",
+  "title": "Bash error handling: set -e, trap, exit codes and retries",
+  "articles": ["bash-error-handling"],
+  "needs": ["bash", "gzip", "tar"],
+  "minutes": 1,
+  "timeout_minutes": 5,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}

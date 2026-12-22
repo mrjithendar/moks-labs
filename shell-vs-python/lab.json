@@ -1,0 +1,10 @@
+{
+  "id": "shell-vs-python",
+  "title": "Shell scripting vs Python: every example, with its output and exit status",
+  "articles": ["shell-scripting-vs-python"],
+  "needs": ["bash", "dash", "python3", "jq", "curl"],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}

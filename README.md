@@ -6,11 +6,20 @@ Every lab uses synthetic data and throwaway machines, and says where it ran and 
 | Lab | What it answers |
 | --- | --- |
 | [PostgreSQL recovery](postgresql-recovery/) | How long does a restore take on K3s, and which commits are lost? |
+| [Bash error handling](bash-error-handling/) | When does a script stop, clean up and report the failure? |
+| [Linux disk full](linux-disk-full/) | What do `df`, `du` and `lsof` show about files of known size? |
+| [Node.js streams](nodejs-streams/) | How much memory do four ways to compress a file need? |
+| [Secrets in Terraform state](terraform-state-secrets/) | Where does a sensitive value end up? |
+| [Shell scripting vs Python](shell-vs-python/) | Do the article's examples print what it says? |
 
 ## Tests that run by themselves
 
 A folder with a `lab.json` is a test that the lab desktop can run without anyone typing. The file names the article, the
 tools it needs, how long it may take and the exact commands. The desktop runs only what is on `main`, as a user with no
 access to anything else, and hands the output to the article's review page. Publishing stays a person's decision.
+
+A new or changed test comes as a pull request. `checks/safety.py` looks for keys, addresses, administrator commands,
+installs and downloads, and the short tests run on a throwaway GitHub machine. Merging is the approval to run it on the
+desktop, so read the test first.
 
 Licensed under the [MIT License](LICENSE).

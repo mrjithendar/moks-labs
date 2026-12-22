@@ -1,0 +1,10 @@
+{
+  "id": "linux-disk-full",
+  "title": "A full Linux disk: df, du and lsof on files made for it",
+  "articles": ["linux-disk-full-inodes-df-du-lsof"],
+  "needs": ["df", "du", "lsof"],
+  "minutes": 1,
+  "timeout_minutes": 5,
+  "min_free_gb": 2,
+  "run": [["python3", "test.py"]]
+}
