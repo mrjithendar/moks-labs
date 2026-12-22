@@ -1,0 +1,34 @@
+name: llm-trace-coverage
+on:
+  pull_request:
+    paths: [llm-trace-coverage/**, .github/workflows/llm-trace-coverage.yml]
+  push:
+    branches: [main]
+    paths: [llm-trace-coverage/**, .github/workflows/llm-trace-coverage.yml]
+permissions:
+  contents: read
+jobs:
+  # Checks the program and recomputes every report from its raw files. The trials themselves run on the lab desktop only.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: llm-trace-coverage
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every report follows from its raw files
+        run: |
+          for folder in made-up results/*/; do
+            [ -d "$folder" ] || continue
+            python3 test.py recompute "$folder" | cmp - "$folder/report.txt"
+            echo "$folder ok"
+          done
+      - name: Get the OpenTelemetry SDK, each package against its checksum
+        run: |
+          python3 -m pip install --quiet --require-hashes --only-binary :all: --no-deps --target "$RUNNER_TEMP/otel" -r requirements.txt
+          echo "MOKS_LAB_OTEL=$RUNNER_TEMP/otel" >> "$GITHUB_ENV"
+      - name: The program works
+        run: python3 test.py selftest

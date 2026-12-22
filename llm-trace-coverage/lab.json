@@ -1,0 +1,15 @@
+{
+  "id": "llm-trace-coverage",
+  "title": "Does every model call of an agent leave a trace?",
+  "articles": ["moks-observability-logging-tracing-ai-agent-monitoring"],
+  "needs": ["python3", "/opt/moks-lab/opentelemetry-sdk-1.45.2"],
+  "minutes": 3,
+  "timeout_minutes": 15,
+  "min_free_gb": 1,
+  "run": [
+    ["python3", "test.py", "run", "out"],
+    ["python3", "test.py", "show", "out", "coverage.csv"],
+    ["python3", "test.py", "show", "out", "sample.jsonl"],
+    ["python3", "test.py", "recompute", "out"]
+  ]
+}

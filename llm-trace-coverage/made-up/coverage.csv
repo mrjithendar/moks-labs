@@ -1,0 +1,9 @@
+trial,recording,processor,failure,exit,steps_done,calls,traced,elsewhere,failed_calls,failed_spans,tokens,tokens_traced
+1,around-call,batch,none,0,10,10,5,0,1,1,1000,500
+1,around-call,batch,killed,-9,,7,5,0,1,1,700,350
+1,threads,batch,none,0,10,10,0,5,1,0,1000,500
+1,threads,batch,killed,-9,,7,0,5,1,0,700,350
+2,around-call,batch,none,0,10,10,5,0,1,1,1000,500
+2,around-call,batch,killed,-9,,7,5,0,1,1,700,350
+2,threads,batch,none,0,10,10,0,5,1,0,1000,500
+2,threads,batch,killed,-9,,7,0,5,1,0,700,350
