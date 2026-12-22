@@ -1,0 +1,34 @@
+MADE-UP NUMBERS: they only check that the report follows from the raw files. Nothing here was measured.
+
+Plans, compared step by step (terraform / tofu)
+  same    chain           create    2 create
+  same    chain           change    2 update
+  same    chain           rollback  2 update
+  same    chain           destroy   2 delete
+  same    count           create    2 create
+  DIFFER  count           change    2 update / 1 create, 1 update
+  same    count           rollback  2 update
+  same    count           destroy   2 delete
+  7 of 8 steps are the same in every trial
+
+One tool on the state the other wrote
+  2 of 2  state last written by terraform: plans no change on the other's state
+  2 of 2  state last written by tofu     : plans no change on the other's state
+  2 of 2  state last written by terraform: changes and applies it
+  2 of 2  state last written by tofu     : changes and applies it
+  0 of 2  state last written by terraform: the first tool then reads it again, no change
+  2 of 2  state last written by tofu     : the first tool then reads it again, no change
+
+required_version (terraform / tofu)
+  >= 1.10, < 2.0   accepted / accepted
+
+The same test file, without a mocked provider
+  terraform exit 0: Success! 3 passed, 0 failed.
+  tofu      exit 0: Success! 3 passed, 0 failed.
+
+Raw files (SHA-256)
+  parity.csv   1ffbfa986d137f1054d9a885556b2cf25ce8ba6ca8325e3375920f98233e15d3
+  state.csv    6a53121d065e25e8857979f1290fdf53ab78635f189ef8589f173f5c0c5c06e2
+  plans.jsonl  4fc611df6755ec188e8d53638e524586deec5f43eae9694df082a50b0d96d57c
+
+Not tested: providers, the lock file, remote state, locking, drift in real infrastructure, mocked providers.
