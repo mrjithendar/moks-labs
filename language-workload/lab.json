@@ -1,0 +1,15 @@
+{
+  "id": "language-workload",
+  "title": "One JSON workload in Python, TypeScript and Go: time, memory and start",
+  "articles": ["typescript-advantages-over-python-and-go", "python-vs-go-vs-typescript"],
+  "needs": ["python3", "node", "go"],
+  "minutes": 5,
+  "timeout_minutes": 30,
+  "min_free_gb": 2,
+  "run": [
+    ["python3", "test.py", "run", "out"],
+    ["python3", "test.py", "show", "out", "runs.csv"],
+    ["python3", "test.py", "show", "out", "starts.csv"],
+    ["python3", "test.py", "recompute", "out"]
+  ]
+}

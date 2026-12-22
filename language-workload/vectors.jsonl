@@ -1,0 +1,20 @@
+{"customer":"plain","quantity":2,"cents":150}
+{"customer":"Zoë & <Søn> 東京","quantity":1,"cents":10000000}
+{"customer":"plain","quantity":1000,"cents":0,"note":"an extra field is fine"}
+
+{"customer":"tie-b","quantity":1,"cents":300}
+{"customer":"tie-a","quantity":3,"cents":100}
+{"customer":"","quantity":1,"cents":1}
+{"customer":"no quantity","cents":1}
+{"customer":"text","quantity":"2","cents":1}
+{"customer":"half","quantity":1.5,"cents":1}
+{"customer":"none","quantity":0,"cents":1}
+{"customer":"many","quantity":1001,"cents":1}
+{"customer":"negative","quantity":1,"cents":-1}
+{"customer":"true","quantity":true,"cents":1}
+{"customer":null,"quantity":1,"cents":1}
+{"customer":["list"],"quantity":1,"cents":1}
+null
+[]
+7
+{"customer":"cut off","quantity":
