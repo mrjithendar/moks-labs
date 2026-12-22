@@ -3,8 +3,8 @@
   "title": "OpenTofu and Terraform: the same plans, and each other's state",
   "articles": ["opentofu-guide-migrate-real-terraform-setup"],
   "needs": ["terraform", "tofu"],
-  "minutes": 10,
-  "timeout_minutes": 40,
+  "minutes": 3,
+  "timeout_minutes": 20,
   "min_free_gb": 1,
   "run": [
     ["python3", "test.py", "run", "out"],

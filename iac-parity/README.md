@@ -38,7 +38,7 @@ infrastructure; mocked providers. A same plan here says nothing about AWS or Hel
 It needs Python 3.10 or newer, `terraform` and `tofu`. It uses no network, account or real state.
 
 ```bash
-python3 test.py run out         # an estimated 10 minutes
+python3 test.py run out         # an estimated 3 minutes
 python3 test.py recompute out   # the report, from the raw files
 ```
 
