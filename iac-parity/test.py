@@ -248,12 +248,12 @@ def show(folder, name, part="1/1"):
 
 
 def selftest():
-    """One case, once, to see that the program works. Whether the tools agree is a result, so it isn't said here."""
+    """Every case once, to see that the program works. Whether the tools agree is a result, so it isn't said here."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "out"
-        run(out, cases=("chain",), trials=1)
+        run(out, trials=1)
         rows, state = read(out, "parity.csv"), read(out, "state.csv")
-        assert len(rows) == 2 * len(STEPS), rows
+        assert len(rows) == len(TOOLS) * len(CASES) * len(STEPS), rows
         assert {r["check"] for r in state} >= {"unchanged", "changed", "back", "required_version", "test files"}, state
         assert all(r["plan"] and r["actions"] for r in rows), rows
         # A planted difference has to show.
@@ -262,8 +262,9 @@ def selftest():
         write(out, "parity.csv", [list(r.values()) for r in rows])
         assert "DIFFER" in report(out), "a planted difference was not reported"
         for name in FILES:
-            show_length = len((out / name).read_text()) * len(CASES) * TRIALS
+            show_length = len((out / name).read_text()) * TRIALS
             assert show_length < LIMIT, f"{name} would have about {show_length} characters"
+        assert len((out / "plans.jsonl").read_text()) / 2 < LIMIT * 0.9, "plans.jsonl is too long to print in two halves"
     print("The program works. No result was recorded.")
 
 
