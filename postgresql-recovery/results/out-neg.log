@@ -1,0 +1,3 @@
+{"case": "later-segment-missing", "removed": ["src1/wals/0000000100000000/0000000100000000000000AF.gz"], "outcome": "usable", "rto_s": 56.1, "last_recovered_seq": 966, "missing_compared_with_good_restore": 37, "cluster_phase": "Cluster in healthy state"}
+{"case": "backup-end-segment-missing", "removed": ["src1/wals/0000000100000000/0000000100000000000000AE.00000028.backup.gz", "src1/wals/0000000100000000/0000000100000000000000AE.gz"], "outcome": "not usable", "waited_s": 240, "cluster_phase": "Setting up primary", "log_says": []}
+NEG DONE

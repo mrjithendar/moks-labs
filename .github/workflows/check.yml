@@ -1,0 +1,28 @@
+name: Check the results
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The result files are the ones that were measured
+        working-directory: postgresql-recovery/results
+        run: sha256sum --check --quiet SHA256SUMS
+      - name: The summary follows from the raw trials
+        working-directory: postgresql-recovery
+        run: |
+          python3 cloudnativepg/summarize.py results "$RUNNER_TEMP/out" > /dev/null
+          cmp "$RUNNER_TEMP/out/restore.csv" results/restore.csv
+          cmp "$RUNNER_TEMP/out/summary.json" results/summary.json
+      - name: The scripts parse
+        run: |
+          python3 -m compileall -q postgresql-recovery
+          bash -n postgresql-recovery/cloudnativepg/all.sh

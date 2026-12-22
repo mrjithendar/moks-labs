@@ -1,0 +1,130 @@
+[
+ {
+  "size_gb": 1.0,
+  "condition": "abrupt",
+  "trials": 3,
+  "usable": 3,
+  "not_usable": 0,
+  "all_checks_passed": 3,
+  "rto_s": {
+   "n": 3,
+   "median": 54.3,
+   "min": 53.3,
+   "max": 55.2
+  },
+  "rpo_s": {
+   "n": 3,
+   "median": 33.5,
+   "min": 29.7,
+   "max": 121.6
+  },
+  "lost_acked_commits": {
+   "n": 3,
+   "median": 326,
+   "min": 289,
+   "max": 1185
+  },
+  "backup_wall_s": {
+   "n": 3,
+   "median": 98.5,
+   "min": 96.6,
+   "max": 100.0
+  }
+ },
+ {
+  "size_gb": 1.0,
+  "condition": "last-wal-archived",
+  "trials": 3,
+  "usable": 3,
+  "not_usable": 0,
+  "all_checks_passed": 3,
+  "rto_s": {
+   "n": 3,
+   "median": 55.0,
+   "min": 53.7,
+   "max": 56.4
+  },
+  "rpo_s": {
+   "n": 3,
+   "median": 1.4,
+   "min": 1.4,
+   "max": 1.5
+  },
+  "lost_acked_commits": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "backup_wall_s": {
+   "n": 3,
+   "median": 99.0,
+   "min": 91.6,
+   "max": 99.3
+  }
+ },
+ {
+  "size_gb": 5.0,
+  "condition": "abrupt",
+  "trials": 3,
+  "usable": 3,
+  "not_usable": 0,
+  "all_checks_passed": 3,
+  "rto_s": {
+   "n": 3,
+   "median": 82.8,
+   "min": 78.9,
+   "max": 85.6
+  },
+  "rpo_s": {
+   "n": 3,
+   "median": 27.7,
+   "min": 22.0,
+   "max": 236.5
+  },
+  "lost_acked_commits": {
+   "n": 3,
+   "median": 270,
+   "min": 214,
+   "max": 2306
+  },
+  "backup_wall_s": {
+   "n": 3,
+   "median": 395.0,
+   "min": 380.1,
+   "max": 408.4
+  }
+ },
+ {
+  "size_gb": 5.0,
+  "condition": "last-wal-archived",
+  "trials": 3,
+  "usable": 3,
+  "not_usable": 0,
+  "all_checks_passed": 3,
+  "rto_s": {
+   "n": 3,
+   "median": 86.6,
+   "min": 82.1,
+   "max": 86.7
+  },
+  "rpo_s": {
+   "n": 3,
+   "median": 1.5,
+   "min": 1.5,
+   "max": 1.5
+  },
+  "lost_acked_commits": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "backup_wall_s": {
+   "n": 3,
+   "median": 398.5,
+   "min": 388.0,
+   "max": 433.3
+  }
+ }
+]
