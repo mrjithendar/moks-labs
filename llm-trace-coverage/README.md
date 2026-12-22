@@ -41,7 +41,7 @@ It needs Python 3.10 or newer and the packages in `requirements.txt`, in `/opt/m
 the folder that `MOKS_LAB_OTEL` names. No model, key or network.
 
 ```bash
-python3 test.py run out         # an estimated 3 minutes
+python3 test.py run out         # an estimated minute
 python3 test.py recompute out   # the report, from the raw files
 ```
 
