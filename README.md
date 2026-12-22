@@ -6,3 +6,5 @@ Every lab uses synthetic data and throwaway machines, and says where it ran and 
 | Lab | What it answers |
 | --- | --- |
 | [PostgreSQL recovery](postgresql-recovery/) | How long does a restore take on K3s, and which commits are lost? |
+
+Licensed under the [MIT License](LICENSE).
