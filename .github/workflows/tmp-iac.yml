@@ -1,0 +1,23 @@
+name: temporary iac-parity diff
+on:
+  push:
+    branches: [claude/tmp-picture-check]
+permissions:
+  contents: read
+jobs:
+  diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get Terraform and OpenTofu and check them against their published checksums
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.16.6/terraform_1.16.6_linux_amd64.zip
+          echo "38034b38d03096399a7a1264a14561a8029b2b496fd1f169452656e53968f1b7  $RUNNER_TEMP/terraform.zip" | sha256sum --check
+          sudo unzip -q -o "$RUNNER_TEMP/terraform.zip" terraform -d /usr/local/bin
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/tofu.tar.gz" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz
+          echo "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44  $RUNNER_TEMP/tofu.tar.gz" | sha256sum --check
+          sudo tar -xzf "$RUNNER_TEMP/tofu.tar.gz" -C /usr/local/bin tofu
+      - run: python3 iac-parity/test.py run out && python3 tmp-iac/diff.py out
