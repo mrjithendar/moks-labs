@@ -12,6 +12,7 @@ from pathlib import Path
 
 PARTS = ("## Method", "## Raw files", "## Not tested", "## Repeat it", "## Changes")
 NOT_RUN = "**Status:** not run yet."
+NOT_RECORDED = "**Status:** run, but no result is recorded here yet."
 DAY = re.compile(r"20\d\d-[01]\d-[0-3]\d(-\d)?")  # a second run on one day ends in -2
 
 
@@ -39,8 +40,8 @@ def problems(lab):
     if not (lab / "made-up/environment.txt").read_text().startswith("MADE-UP NUMBERS"):
         yield "made-up/environment.txt doesn't start with MADE-UP NUMBERS"
     runs = sorted(f for f in (lab / "results").iterdir() if f.is_dir()) if (lab / "results").is_dir() else []
-    if (NOT_RUN in readme) == bool(runs):
-        yield "the status says not run yet, but there are results" if runs else f"there are no results, so the status has to say: {NOT_RUN}"
+    if (NOT_RUN in readme or NOT_RECORDED in readme) == bool(runs):
+        yield "the status says that there is no result, but there are results" if runs else f"there are no results, so the status has to say: {NOT_RUN} (or, after a run: {NOT_RECORDED})"
     for folder in [lab / "made-up", *runs]:
         name = folder.relative_to(lab).as_posix()
         if folder in runs:
