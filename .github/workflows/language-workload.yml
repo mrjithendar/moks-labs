@@ -1,0 +1,39 @@
+name: language-workload
+on:
+  pull_request:
+    paths: [language-workload/**, .github/workflows/language-workload.yml]
+  push:
+    branches: [main]
+    paths: [language-workload/**, .github/workflows/language-workload.yml]
+permissions:
+  contents: read
+jobs:
+  # Checks the program and recomputes every report from its raw files. The trials themselves run on the lab desktop only.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: language-workload
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every report follows from its raw files
+        run: |
+          for folder in made-up results/*/; do
+            [ -d "$folder" ] || continue
+            python3 test.py recompute "$folder" | cmp - "$folder/report.txt"
+            echo "$folder ok"
+          done
+      - name: Get the desktop's Node.js and check it against its published checksum
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/node.tar.xz" https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz
+          echo "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6  $RUNNER_TEMP/node.tar.xz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/node"
+          tar -xJf "$RUNNER_TEMP/node.tar.xz" -C "$RUNNER_TEMP/node" --strip-components=1
+          echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
+      - name: The three programs give the same answers
+        run: |
+          python3 --version && node --version && go version
+          python3 test.py selftest

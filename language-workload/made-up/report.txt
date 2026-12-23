@@ -1,0 +1,23 @@
+MADE-UP NUMBERS: they only check that the report follows from the raw files. Nothing here was measured.
+
+Read, parse, check, add up and sort, in milliseconds
+    lines  runtime    runs       p50       p95   fastest   slowest    lines/s  peak MB
+     1000  python       20    119.00    128.00    110.00    129.00       8403     10.0
+     1000  typescript   20    219.00    228.00    210.00    229.00       4566     20.0
+     1000  go           20    319.00    328.00    310.00    329.00       3135     30.0
+           the same answer in every process
+    10000  python       20    119.00    128.00    110.00    129.00      84034     10.0
+    10000  typescript   20    219.00    228.00    210.00    229.00      45662     20.0
+    10000  go           20    319.00    328.00    310.00    329.00      31348     30.0
+           THE ANSWERS DIFFER: the times cannot be compared
+
+Start to end with an empty file, in milliseconds
+  python        2 starts  p50 101.0, fastest 101.0, slowest 102.0
+  typescript    2 starts  p50 201.0, fastest 201.0, slowest 202.0
+  go            2 starts  p50 301.0, fastest 301.0, slowest 302.0
+
+Raw files (SHA-256)
+  runs.csv    fe3e6cd87f949c28d549f74bf9691aafeaca1826f38a3b78f0fc7ef721ac8233
+  starts.csv  fee952c3eb9270e577676a01d62f0307efdf1102aa2cd46ffd95344892211ea9
+
+One workload on one shared machine. It ranks these three programs, not the languages.
