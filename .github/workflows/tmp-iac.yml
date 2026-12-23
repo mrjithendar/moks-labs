@@ -20,4 +20,4 @@ jobs:
           curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/tofu.tar.gz" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz
           echo "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44  $RUNNER_TEMP/tofu.tar.gz" | sha256sum --check
           sudo tar -xzf "$RUNNER_TEMP/tofu.tar.gz" -C /usr/local/bin tofu
-      - run: python3 iac-parity/test.py run out && python3 tmp-iac/diff.py out
+      - run: cd iac-parity && python3 test.py selftest && python3 test.py run out && sha256sum out/plans.jsonl && python3 test.py recompute out
