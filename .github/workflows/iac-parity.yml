@@ -1,10 +1,10 @@
 name: iac-parity
 on:
   pull_request:
-    paths: [iac-parity/**, .github/workflows/iac-parity.yml]
+    paths: [iac-parity/**, checks/commands.py, .github/workflows/iac-parity.yml]
   push:
     branches: [main]
-    paths: [iac-parity/**, .github/workflows/iac-parity.yml]
+    paths: [iac-parity/**, checks/commands.py, .github/workflows/iac-parity.yml]
 permissions:
   contents: read
 jobs:
@@ -26,15 +26,17 @@ jobs:
             python3 test.py recompute "$folder" | cmp - "$folder/report.txt"
             echo "$folder ok"
           done
+      # The lab desktop's own versions, in a folder that a command with a blank environment finds.
       - name: Get Terraform and OpenTofu and check them against their published checksums
         run: |
-          mkdir "$RUNNER_TEMP/bin"
-          curl -fsSL -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
-          echo "c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510  $RUNNER_TEMP/terraform.zip" | sha256sum --check
-          unzip -q "$RUNNER_TEMP/terraform.zip" terraform -d "$RUNNER_TEMP/bin"
-          curl -fsSL -o "$RUNNER_TEMP/tofu.tar.gz" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.16.6/terraform_1.16.6_linux_amd64.zip
+          echo "38034b38d03096399a7a1264a14561a8029b2b496fd1f169452656e53968f1b7  $RUNNER_TEMP/terraform.zip" | sha256sum --check
+          sudo unzip -q -o "$RUNNER_TEMP/terraform.zip" terraform -d /usr/local/bin
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/tofu.tar.gz" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz
           echo "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44  $RUNNER_TEMP/tofu.tar.gz" | sha256sum --check
-          tar -xzf "$RUNNER_TEMP/tofu.tar.gz" -C "$RUNNER_TEMP/bin" tofu
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          sudo tar -xzf "$RUNNER_TEMP/tofu.tar.gz" -C /usr/local/bin tofu
       - name: The program works with both tools
         run: python3 test.py selftest
+      - name: The lab's own commands work from the first to the last
+        if: ${{ !cancelled() }}
+        run: python3 ../checks/commands.py .
