@@ -1,0 +1,14 @@
+{
+  "id": "prometheus-cardinality",
+  "title": "What four relabeling rules save in Prometheus, and what they break",
+  "articles": ["logging-tracing-observability-jithendar-com"],
+  "needs": ["python3", "prometheus"],
+  "minutes": 12,
+  "timeout_minutes": 40,
+  "min_free_gb": 1,
+  "run": [
+    ["python3", "test.py", "run", "out"],
+    ["python3", "test.py", "show", "out", "trials.csv"],
+    ["python3", "test.py", "recompute", "out"]
+  ]
+}

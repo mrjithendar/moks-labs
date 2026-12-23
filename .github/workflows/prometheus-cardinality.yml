@@ -1,0 +1,37 @@
+name: prometheus-cardinality
+on:
+  pull_request:
+    paths: [prometheus-cardinality/**, .github/workflows/prometheus-cardinality.yml]
+  push:
+    branches: [main]
+    paths: [prometheus-cardinality/**, .github/workflows/prometheus-cardinality.yml]
+permissions:
+  contents: read
+jobs:
+  # Checks the program and recomputes every report from its raw files. The trials themselves run on the lab desktop only.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: prometheus-cardinality
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every report follows from its raw files
+        run: |
+          for folder in made-up results/*/; do
+            [ -d "$folder" ] || continue
+            python3 test.py recompute "$folder" | cmp - "$folder/report.txt"
+            echo "$folder ok"
+          done
+      - name: Get Prometheus and check it against its published checksum
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/prometheus.tar.gz" https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-amd64.tar.gz
+          echo "9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427  $RUNNER_TEMP/prometheus.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/prometheus.tar.gz" -C "$RUNNER_TEMP/bin" --strip-components=1 prometheus-3.17.0.linux-amd64/prometheus
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: The rules do what they say
+        run: python3 test.py selftest
