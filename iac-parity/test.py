@@ -240,7 +240,7 @@ def report(folder):
             equal = one is not None and one == other
             same += equal
             # The same actions and exit code, and the full plans differ only in attributes that are null in one and missing in the other.
-            names = null_only(*(full[case, step, x[0]] for x in (one, other))) if one and other and not equal and one[1:] == other[1:] else None
+            names = null_only(*(full.get((case, step, x[0])) for x in (one, other))) if one and other and not equal and one[1:] == other[1:] else None
             if names:
                 nulls[case, step] = names
             does = " / ".join(" or ".join(a for _, a, _ in seen[t]) or "no data" for t in TOOLS)
