@@ -30,33 +30,51 @@ jobs:
         run: |
           python3 checks/test_safety.py
           python3 checks/safety.py
-  # The short tests, the way the lab desktop runs them. PostgreSQL recovery takes 25 minutes and its own tools, so it
-  # runs on the desktop only.
-  test:
+  # Every short test, the way the lab desktop runs it. checks/folders.py finds them and names those that only the desktop
+  # can run: they take long or need a tool that this machine doesn't have.
+  find:
     needs: check
-    strategy:
-      fail-fast: false
-      matrix:
-        folder: [bash-error-handling, linux-disk-full, nodejs-streams, shell-vs-python, terraform-state-secrets]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
+    outputs:
+      folders: ${{ steps.find.outputs.folders }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Get Terraform and check it against its published checksum
-        if: matrix.folder == 'terraform-state-secrets'
+      - id: find
+        run: echo "folders=$(python3 checks/folders.py)" >> "$GITHUB_OUTPUT"
+  test:
+    needs: find
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: ${{ fromJSON(needs.find.outputs.folders) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      FOLDER: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get Terraform, if the test needs it, and check it against its published checksum
         run: |
+          jq -e '.needs | index("terraform")' "$FOLDER/lab.json" > /dev/null || exit 0
           curl -fsSL -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
           echo "c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510  $RUNNER_TEMP/terraform.zip" | sha256sum --check
-          mkdir "$RUNNER_TEMP/bin"
-          unzip -q "$RUNNER_TEMP/terraform.zip" terraform -d "$RUNNER_TEMP/bin"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          sudo unzip -q -o "$RUNNER_TEMP/terraform.zip" terraform -d /usr/local/bin
       - name: Run the commands of lab.json
-        working-directory: ${{ matrix.folder }}
+        run: python3 checks/commands.py "$FOLDER"
+  # One name for all of the above, so that a rule for merging into main needs no change when a test is added.
+  tests:
+    needs: [check, find, test]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          python3 - <<'EOF'
-          import json, subprocess
-          for command in json.load(open("lab.json"))["run"]:
-              subprocess.run(command, check=True)
-          EOF
+          echo "$RESULTS"
+          [ "$RESULTS" = "success success success" ]

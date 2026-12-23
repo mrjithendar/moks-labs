@@ -22,7 +22,7 @@ tools it needs, how long it may take and the exact commands. The desktop runs on
 access to anything else, and hands the output to the article's review page. Publishing stays a person's decision.
 
 A new or changed test comes as a pull request. `checks/safety.py` looks for keys, addresses, administrator commands,
-installs and downloads, and the short tests run on a throwaway GitHub machine. Merging is the approval to run it on the
-desktop, so read the test first.
+installs and downloads. Every test of ten minutes or less also runs on a throwaway GitHub machine, if that has the tools.
+Merging is the approval to run it on the desktop, so read the test first.
 
 Licensed under the [MIT License](LICENSE).
