@@ -1,0 +1,37 @@
+"""python3 checks/test_safety.py: each line of BAD must be caught, each line of GOOD must pass."""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import safety
+
+BAD = [
+    "-----BEGIN OPENSSH " + "PRIVATE KEY-----", "key = AK" + "IA" + "ABCDEFGHIJKLMNOP", "gh" + "p_" + "a1" * 18, "sk" + "-" + "ab12" * 8,
+    "psql postgres://" + "app:hunter2@db/shop", "mail someone@" + "gmail.com", "ssh 8.8." + "4.4", "ping db.corp." + "internal",
+]
+BAD_IN_TEST = [
+    "sudo ls", 'run(["sudo", "ls"])', "mount /dev/sda1 /mnt", "pip install requests", '["npm", "install"]', "npx thing", "git clone x",
+    "curl https://get.somewhere.io/install.sh", "# Run: sudo reboot",
+]
+GOOD = [
+    "curl http://127.0.0.1:8765/v1/status", "Authorization: Bearer example-token", "user@example.com", "https://api.example.com/v1",
+    "# mounting needs sudo, so this is not tested", "listens on 10.42.0.7 and 192.0.2.1", "version 1.2.3.4.5", "the amount is 3",
+    "postgres://app:${PASSWORD}@localhost/shop", 'print("goes on")',
+]
+wrong = [f"missed: {b}" for b in BAD if not list(safety.problems(Path("x.md"), b, False))]
+wrong += [f"missed in a test: {b}" for b in BAD_IN_TEST if not list(safety.problems(Path("t/x.sh"), b, True))]
+wrong += [f"wrongly caught: {g}: {p}" for g in GOOD for p in safety.problems(Path("t/x.sh"), g, True)]
+
+folder = Path(tempfile.mkdtemp())
+(folder / "test.py").write_text("")
+fine = {"id": "one", "title": "One", "articles": ["one"], "needs": ["python3"], "minutes": 1, "timeout_minutes": 5, "min_free_gb": 1,
+        "run": [["python3", "test.py"]]}
+for change, good in [({}, True), ({"id": "One!"}, False), ({"minutes": 9}, False), ({"run": []}, False), ({"extra": 1}, False),
+                     ({"run": [["bash", "-c", "ls"]]}, False), ({"run": [["python3", "../test.py"]]}, False), ({"run": [["python3", "no.py"]]}, False),
+                     ({"articles": ["https://x"]}, False)]:
+    (folder / "lab.json").write_text(json.dumps({**fine, **change}))
+    if (not list(safety.lab(folder / "lab.json", set()))) != good:
+        wrong.append(f"lab.json with {change}: expected {'fine' if good else 'a problem'}")
+print("\n".join(wrong) or f"{len(BAD) + len(BAD_IN_TEST)} bad lines caught, {len(GOOD)} good lines passed, 9 lab.json files judged")
+sys.exit(bool(wrong))

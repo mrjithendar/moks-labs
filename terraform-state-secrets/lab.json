@@ -1,0 +1,10 @@
+{
+  "id": "terraform-state-secrets",
+  "title": "Terraform: what sensitive and ephemeral leave in state and plan",
+  "articles": ["keeping-secrets-out-of-terraform-state"],
+  "needs": ["terraform"],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}

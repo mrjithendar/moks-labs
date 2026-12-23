@@ -1,0 +1,10 @@
+{
+  "id": "nodejs-streams",
+  "title": "Node.js streams: peak memory of four ways to compress a file, and cancelling",
+  "articles": ["nodejs-streams-pipeline-backpressure-web-streams"],
+  "needs": ["node"],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 2,
+  "run": [["node", "test.mjs"]]
+}
