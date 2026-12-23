@@ -1,0 +1,32 @@
+MADE-UP NUMBERS: they only check that the report follows from the raw files. Nothing here was measured.
+
+Model calls found in the run's own trace / calls the model counted
+  recorded         processor          none    tool-error       timeout     malformed        killed
+  around-call      batch             10/20       no data       no data       no data         10/14
+  threads          batch              0/20       no data       no data       no data          0/14
+
+Calls whose span is in another trace
+  recorded         processor          none    tool-error       timeout     malformed        killed
+  around-call      batch                 0       no data       no data       no data             0
+  threads          batch                10       no data       no data       no data            10
+
+Tokens in the trace, share of the tokens used
+  recorded         processor          none    tool-error       timeout     malformed        killed
+  around-call      batch             50.0%       no data       no data       no data         50.0%
+  threads          batch             50.0%       no data       no data       no data         50.0%
+
+Failed calls marked as failed / failed calls
+  recorded         processor          none    tool-error       timeout     malformed        killed
+  around-call      batch               2/2       no data       no data       no data           2/2
+  threads          batch               0/2       no data       no data       no data           0/2
+
+Steps the agent finished / steps (10 a run)
+  recorded         processor          none    tool-error       timeout     malformed        killed
+  around-call      batch             20/20       no data       no data       no data          0/20
+  threads          batch             20/20       no data       no data       no data          0/20
+
+Raw files (SHA-256)
+  coverage.csv  3ff82f71477cd6887c36dbdab3de3c26717a27236e1654addf4f1aa909a3b4cf
+  sample.jsonl  c099ab92ba68adc21a5b096766a208abcb85f9fcf3ba1d40a82373fb72fc1b98
+
+A small made-up agent, not MOKS itself. Not tested: a collector, sampling, streaming answers, async code.
