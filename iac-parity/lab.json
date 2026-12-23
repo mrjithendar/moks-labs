@@ -1,0 +1,17 @@
+{
+  "id": "iac-parity",
+  "title": "OpenTofu and Terraform: the same plans, and each other's state",
+  "articles": ["opentofu-guide-migrate-real-terraform-setup"],
+  "needs": ["terraform", "tofu"],
+  "minutes": 3,
+  "timeout_minutes": 20,
+  "min_free_gb": 1,
+  "run": [
+    ["python3", "test.py", "run", "out"],
+    ["python3", "test.py", "show", "out", "parity.csv"],
+    ["python3", "test.py", "show", "out", "state.csv"],
+    ["python3", "test.py", "show", "out", "plans.jsonl", "1/2"],
+    ["python3", "test.py", "show", "out", "plans.jsonl", "2/2"],
+    ["python3", "test.py", "recompute", "out"]
+  ]
+}

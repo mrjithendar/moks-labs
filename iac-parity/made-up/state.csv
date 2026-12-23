@@ -1,0 +1,17 @@
+trial,check,case,writer,reader,exit,actions,state_before,state_after
+1,unchanged,chain,terraform,tofu,0,none,aaaaaaaaaaaa,aaaaaaaaaaaa
+1,changed,chain,terraform,tofu,2,2 update,aaaaaaaaaaaa,bbbbbbbbbbbb
+1,back,chain,tofu,terraform,0,none,bbbbbbbbbbbb,bbbbbbbbbbbb
+1,unchanged,chain,tofu,terraform,0,none,aaaaaaaaaaaa,aaaaaaaaaaaa
+1,changed,chain,tofu,terraform,2,2 update,aaaaaaaaaaaa,bbbbbbbbbbbb
+1,back,chain,terraform,tofu,1,,bbbbbbbbbbbb,bbbbbbbbbbbb
+2,unchanged,chain,terraform,tofu,0,none,aaaaaaaaaaaa,aaaaaaaaaaaa
+2,changed,chain,terraform,tofu,2,2 update,aaaaaaaaaaaa,bbbbbbbbbbbb
+2,back,chain,tofu,terraform,0,none,bbbbbbbbbbbb,bbbbbbbbbbbb
+2,unchanged,chain,tofu,terraform,0,none,aaaaaaaaaaaa,aaaaaaaaaaaa
+2,changed,chain,tofu,terraform,2,2 update,aaaaaaaaaaaa,bbbbbbbbbbbb
+2,back,chain,terraform,tofu,1,,bbbbbbbbbbbb,bbbbbbbbbbbb
+1,required_version,">= 1.10, < 2.0",,terraform,0,accepted,,
+1,test files,chain,,terraform,0,"Success! 3 passed, 0 failed.",,
+1,required_version,">= 1.10, < 2.0",,tofu,0,accepted,,
+1,test files,chain,,tofu,0,"Success! 3 passed, 0 failed.",,
