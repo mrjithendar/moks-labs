@@ -26,6 +26,7 @@ CASES = ("chain", "count", "for-each", "replace", "ignore-changes")
 STEPS = ("create", "change", "rollback", "destroy")
 # The article's own constraint first; the others tell the two version numbers apart.
 CONSTRAINTS = (">= 1.10, < 2.0", ">= 1.14", "< 1.14", "~> 1.13.0")
+VERSION_FILES = {"required_version": "main.tf", "required_version .tofu": "main.tofu"}
 TRIALS = 3
 FILES = {
     "parity.csv": ("trial", "tool", "case", "step", "exit", "plan", "actions", "ms"),
@@ -80,6 +81,27 @@ def normalize(plan):
                           "after": without_id(c.get("after")), "unknown": without_id(c.get("after_unknown")), "replace": c.get("replace_paths", [])})
     outputs = {name: {k: o.get(k) for k in ("actions", "before", "after")} for name, o in sorted(plan.get("output_changes", {}).items())}
     return {"resources": sorted(resources, key=lambda r: r["address"]), "outputs": outputs}
+
+
+def null_only(a, b):
+    """The attributes that one plan has as null and the other doesn't have, or None if the plans differ in more than that."""
+    if a == b:
+        return set()
+    if not (isinstance(a, dict) and isinstance(b, dict)) or a["outputs"] != b["outputs"] or len(a["resources"]) != len(b["resources"]):
+        return None
+    names = set()
+    for x, y in zip(a["resources"], b["resources"]):
+        if any(x[k] != y[k] for k in x if k not in ("before", "after")):
+            return None
+        for one, other in ((x["before"], y["before"]), (x["after"], y["after"])):
+            if not (isinstance(one, dict) and isinstance(other, dict)):
+                if one != other:
+                    return None
+                continue
+            if any(one[k] != other[k] for k in one.keys() & other.keys()) or any({**one, **other}[k] is not None for k in one.keys() ^ other.keys()):
+                return None
+            names |= one.keys() ^ other.keys()
+    return names
 
 
 def digest(value):
@@ -147,11 +169,13 @@ def handover(base, writer, reader, case, trial):
 
 
 def constraints(base, tool):
-    for text in CONSTRAINTS:
-        folder = Path(tempfile.mkdtemp(dir=base))
-        (folder / "main.tf").write_text((HERE / "cases/version/main.tf").read_text().replace("CONSTRAINT", text))
-        code = tool(folder, "init", "-no-color", ok=None).returncode
-        yield (1, "required_version", text, "", tool.name, code, "accepted" if code == 0 else "refused", "", "")
+    """The same rule in a .tf file and in a .tofu file. OpenTofu since 1.12 reads it in a .tofu file only, Terraform in a .tf file only."""
+    for check, name in VERSION_FILES.items():
+        for text in CONSTRAINTS:
+            folder = Path(tempfile.mkdtemp(dir=base))
+            (folder / name).write_text((HERE / "cases/version/main.tf").read_text().replace("CONSTRAINT", text))
+            code = tool(folder, "init", "-no-color", ok=None).returncode
+            yield (1, check, text, "", tool.name, code, "accepted" if code == 0 else "refused", "", "")
 
 
 def own_tests(base, tool):
@@ -204,17 +228,28 @@ def read(folder, name):
 
 def report(folder):
     rows, state = read(folder, "parity.csv"), read(folder, "state.csv")
+    full = {(p["case"], p["step"], p["plan"]): p["does"] for p in map(json.loads, (folder / "plans.jsonl").read_text().splitlines())}
     out = [(folder / "environment.txt").read_text().strip(), "", "Plans, compared step by step (terraform / tofu)"]
     same = steps = 0
+    nulls = {}
     for case in dict.fromkeys(r["case"] for r in rows):
         for step in STEPS:
             seen = {t: sorted({(r["plan"], r["actions"], r["exit"]) for r in rows if (r["case"], r["step"], r["tool"]) == (case, step, t)}) for t in TOOLS}
             steps += 1
-            equal = seen[TOOLS[0]] == seen[TOOLS[1]] and len(seen[TOOLS[0]]) == 1
+            one, other = (seen[t][0] if len(seen[t]) == 1 else None for t in TOOLS)
+            equal = one is not None and one == other
             same += equal
+            # The same actions and exit code, and the full plans differ only in attributes that are null in one and missing in the other.
+            names = null_only(*(full.get((case, step, x[0])) for x in (one, other))) if one and other and not equal and one[1:] == other[1:] else None
+            if names:
+                nulls[case, step] = names
             does = " / ".join(" or ".join(a for _, a, _ in seen[t]) or "no data" for t in TOOLS)
-            out.append(f"  {'same  ' if equal else 'DIFFER'}  {case:<15} {step:<9} {seen[TOOLS[0]][0][1] if equal else does}")
-    out += [f"  {same} of {steps} steps are the same in every trial", "", "One tool on the state the other wrote"]
+            word = "same  " if equal else "same *" if names else "DIFFER"
+            out.append(f"  {word}  {case:<15} {step:<9} {one[1] if equal or names else does}")
+    out.append(f"  {same} of {steps} steps are the same in every trial")
+    if nulls:
+        out.append(f"  * {len(nulls)} more are the same apart from an attribute that is null in one tool's plan and missing in the other's: {', '.join(sorted(set().union(*nulls.values())))}")
+    out += ["", "One tool on the state the other wrote"]
     for check, words, good in (
         ("unchanged", "plans no change on the other's state", lambda r: r["exit"] == "0" and r["state_before"] == r["state_after"]),
         ("changed", "changes and applies it", lambda r: r["exit"] == "2"),
@@ -225,10 +260,14 @@ def report(folder):
             mine = [r for r in state if r["check"] == check and r["writer"] == writer]
             if mine:
                 out.append(f"  {sum(map(good, mine))} of {len(mine)}  state last written by {writer:<9}: {words}")
-    out += ["", "required_version (terraform / tofu)"]
-    for text in dict.fromkeys(r["case"] for r in state if r["check"] == "required_version"):
-        got = {r["reader"]: r["actions"] for r in state if r["check"] == "required_version" and r["case"] == text}
-        out.append(f"  {text:<16} {got.get('terraform', 'no data')} / {got.get('tofu', 'no data')}")
+    for check, name in VERSION_FILES.items():
+        mine = [r for r in state if r["check"] == check]
+        if mine:  # a run from before 2026-12-23 has no .tofu file
+            out += ["", f"required_version in a {Path(name).suffix} file (terraform / tofu)"]
+        for text in dict.fromkeys(r["case"] for r in mine):
+            got = {r["reader"]: r["actions"] for r in mine if r["case"] == text}
+            out.append(f"  {text:<16} {got.get('terraform', 'no data')} / {got.get('tofu', 'no data')}")
+    out.append("  A tool that doesn't read the rule in such a file accepts everything.")
     out += ["", "The same test file, without a mocked provider"]
     out += [f"  {r['reader']:<9} exit {r['exit']}: {r['actions']}" for r in state if r["check"] == "test files"]
     out += ["", "Raw files (SHA-256)"]
@@ -254,7 +293,7 @@ def selftest():
         run(out, trials=1)
         rows, state = read(out, "parity.csv"), read(out, "state.csv")
         assert len(rows) == len(TOOLS) * len(CASES) * len(STEPS), rows
-        assert {r["check"] for r in state} >= {"unchanged", "changed", "back", "required_version", "test files"}, state
+        assert {r["check"] for r in state} >= {"unchanged", "changed", "back", *VERSION_FILES, "test files"}, state
         assert all(r["plan"] and r["actions"] for r in rows), rows
         # A planted difference has to show.
         first = rows[0]
@@ -265,6 +304,13 @@ def selftest():
             show_length = len((out / name).read_text()) * TRIALS
             assert show_length < LIMIT, f"{name} would have about {show_length} characters"
         assert len((out / "plans.jsonl").read_text()) / 2 < LIMIT * 0.9, "plans.jsonl is too long to print in two halves"
+    plan = {"resources": [{"address": "a", "actions": ["create"], "before": None, "after": {"input": 1}}], "outputs": {}}
+    other = json.loads(json.dumps(plan))
+    other["resources"][0]["after"]["extra"] = None
+    assert null_only(plan, other) == {"extra"} and null_only(plan, plan) == set(), "a null attribute was not recognised"
+    for change in ({"extra": 0}, {"input": 2}, {}):
+        other["resources"][0]["after"] = change
+        assert null_only(plan, other) is None, f"{change} passed as the same plan"
     print("The program works. No result was recorded.")
 
 

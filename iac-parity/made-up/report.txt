@@ -5,11 +5,12 @@ Plans, compared step by step (terraform / tofu)
   same    chain           change    2 update
   same    chain           rollback  2 update
   same    chain           destroy   2 delete
-  same    count           create    2 create
+  same *  count           create    2 create
   DIFFER  count           change    2 update / 1 create, 1 update
   same    count           rollback  2 update
   same    count           destroy   2 delete
-  7 of 8 steps are the same in every trial
+  6 of 8 steps are the same in every trial
+  * 1 more are the same apart from an attribute that is null in one tool's plan and missing in the other's: madeup
 
 One tool on the state the other wrote
   2 of 2  state last written by terraform: plans no change on the other's state
@@ -19,16 +20,20 @@ One tool on the state the other wrote
   0 of 2  state last written by terraform: the first tool then reads it again, no change
   2 of 2  state last written by tofu     : the first tool then reads it again, no change
 
-required_version (terraform / tofu)
+required_version in a .tf file (terraform / tofu)
   >= 1.10, < 2.0   accepted / accepted
+
+required_version in a .tofu file (terraform / tofu)
+  >= 1.10, < 2.0   accepted / refused
+  A tool that doesn't read the rule in such a file accepts everything.
 
 The same test file, without a mocked provider
   terraform exit 0: Success! 3 passed, 0 failed.
   tofu      exit 0: Success! 3 passed, 0 failed.
 
 Raw files (SHA-256)
-  parity.csv   1ffbfa986d137f1054d9a885556b2cf25ce8ba6ca8325e3375920f98233e15d3
-  state.csv    6a53121d065e25e8857979f1290fdf53ab78635f189ef8589f173f5c0c5c06e2
-  plans.jsonl  4fc611df6755ec188e8d53638e524586deec5f43eae9694df082a50b0d96d57c
+  parity.csv   2338c94cd7312b66e46e9a5e11570bdab47268f2192e9a016d104837179ab66c
+  state.csv    4a9052c079485243fa41f82bc20705f300acdc175ff6c6851c45fdf0c21d35c6
+  plans.jsonl  955f796c0ca46d87ec3b374a9031d64b73a527391c0802d395209bcc7ad19d1b
 
 Not tested: providers, the lock file, remote state, locking, drift in real infrastructure, mocked providers.

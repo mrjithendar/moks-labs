@@ -15,3 +15,5 @@ trial,check,case,writer,reader,exit,actions,state_before,state_after
 1,test files,chain,,terraform,0,"Success! 3 passed, 0 failed.",,
 1,required_version,">= 1.10, < 2.0",,tofu,0,accepted,,
 1,test files,chain,,tofu,0,"Success! 3 passed, 0 failed.",,
+1,required_version .tofu,">= 1.10, < 2.0",,terraform,0,accepted,,
+1,required_version .tofu,">= 1.10, < 2.0",,tofu,1,refused,,
