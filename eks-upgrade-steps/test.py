@@ -93,7 +93,7 @@ def main(aws):
           seen == "VersionRollback Successful" and cluster("no-nodes")[0] == OLD, seen)
     create("born-new", NEW)
     show(f"a cluster created at {NEW}, asked for {OLD}:", move(OLD, name="born-new"))
-    show("the same with --force:", move(OLD, "--force", name="born-new"))
+    show("AWS checks the version that a cluster was created at. If the line above is a rollback, the emulator doesn't.")
     print("\nNot shown here: downtime, draining, real nodes, the 7-day window, or how long an update takes.")
 
 

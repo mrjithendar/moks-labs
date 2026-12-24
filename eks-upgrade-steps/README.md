@@ -5,7 +5,8 @@ version, two at once, a managed node group that lags, insights, an add-on, and t
 emulator words them.
 
 The emulator is not AWS. This shows that the commands and their options work and what they answer. **Not** tested: downtime,
-draining, PodDisruptionBudgets, real nodes, Karpenter, the 7-day rollback window, and how long an update takes.
+draining, PodDisruptionBudgets, real nodes, Karpenter, AWS's own checks before a rollback (the 7-day window, the version a
+cluster was created at), and how long an update takes.
 
 There is no AWS account, and every request goes to 127.0.0.1. The emulator's usage reports to AWS are off.
 
