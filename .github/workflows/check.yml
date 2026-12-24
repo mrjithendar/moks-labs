@@ -80,6 +80,10 @@ jobs:
           gpg -q --batch --import key.asc
           gpg --batch --status-fd 1 --verify "$deb.sig" "$deb" 2> /dev/null | grep -qE "^\[GNUPG:\] VALIDSIG .* $FINGERPRINT\$"
           sudo dpkg -i "$deb"
+      - name: Show the two new tests' output, for this first look only
+        if: contains(matrix.folder, 'eks') || contains(matrix.folder, 'lattice')
+        continue-on-error: true
+        run: cd "$FOLDER" && python3 test.py
       - name: Run the commands of lab.json
         run: python3 checks/commands.py "$FOLDER"
   # One name for all of the above, so that a rule for merging into main needs no change when a test is added.
