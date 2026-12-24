@@ -1,0 +1,22 @@
+{
+  "id": "cpu-ai-inference",
+  "title": "How fast are bge-m3 and small language models on two shared vCPUs?",
+  "articles": ["cpu-ai-inference-benchmarks-k3s-statistics"],
+  "needs": [
+    "python3",
+    "/var/lib/desktop/lab-models/ollama-0.40.16/bin/ollama",
+    "/var/lib/desktop/lab-models/manifests/registry.ollama.ai/library/bge-m3/567m",
+    "/var/lib/desktop/lab-models/manifests/registry.ollama.ai/library/qwen2.5/0.5b",
+    "/var/lib/desktop/lab-models/manifests/registry.ollama.ai/library/qwen3/0.6b",
+    "/var/lib/desktop/lab-models/manifests/registry.ollama.ai/library/llama3.2/1b",
+    "/var/lib/desktop/lab-models/manifests/registry.ollama.ai/library/qwen3/1.7b"
+  ],
+  "minutes": 20,
+  "timeout_minutes": 45,
+  "min_free_gb": 1,
+  "run": [
+    ["python3", "test.py", "run", "out"],
+    ["python3", "test.py", "show", "out", "trials.csv"],
+    ["python3", "test.py", "recompute", "out"]
+  ]
+}

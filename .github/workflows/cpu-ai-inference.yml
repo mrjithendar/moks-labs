@@ -1,0 +1,54 @@
+name: cpu-ai-inference
+on:
+  pull_request:
+    paths: [cpu-ai-inference/**, .github/workflows/cpu-ai-inference.yml]
+  push:
+    branches: [main]
+    paths: [cpu-ai-inference/**, .github/workflows/cpu-ai-inference.yml]
+permissions:
+  contents: read
+jobs:
+  # Tries the program with the real Ollama and models in one short round. The trials themselves run on the lab desktop only.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: cpu-ai-inference
+    env:
+      VERSION: 0.40.16
+      CHECKSUM: 87bfafb2acbc89b2e6a1be0a9043de6aa75fb450696f86bc426e65fc448f788d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The program works with a pretend Ollama
+        run: python3 test.py selftest
+      - name: Get Ollama without its GPU libraries and check it against its published checksum
+        run: |
+          mkdir -p "$RUNNER_TEMP/models/ollama-$VERSION"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/ollama.tar.zst" "https://github.com/ollama/ollama/releases/download/v$VERSION/ollama-linux-amd64.tar.zst"
+          echo "$CHECKSUM  $RUNNER_TEMP/ollama.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/models/ollama-$VERSION" --exclude='lib/ollama/cuda_*' --exclude=lib/ollama/vulkan
+          rm "$RUNNER_TEMP/ollama.tar.zst"
+          echo "MOKS_LAB_MODELS=$RUNNER_TEMP/models" >> "$GITHUB_ENV"
+      # Every file against the SHA-256 in the model's manifest. test.py checks the manifests.
+      - name: Get the models from Ollama's library
+        run: |
+          site=https://registry.ollama.ai/v2/library
+          mkdir -p "$MOKS_LAB_MODELS/blobs"
+          for model in bge-m3:567m qwen2.5:0.5b qwen3:0.6b llama3.2:1b qwen3:1.7b; do
+            name="${model%%:*}" tag="${model##*:}"
+            manifest="$MOKS_LAB_MODELS/manifests/registry.ollama.ai/library/$name/$tag"
+            mkdir -p "$(dirname "$manifest")"
+            curl -fsSL --retry 5 -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' -o "$manifest" "$site/$name/manifests/$tag"
+            echo "$model $(sha256sum "$manifest" | cut -d' ' -f1)"
+            jq -r '.config.digest, .layers[].digest' "$manifest" | sort -u | while read -r digest; do
+              file="$MOKS_LAB_MODELS/blobs/${digest/:/-}"
+              [ -s "$file" ] || curl -fsSL --retry 5 -o "$file" "$site/$name/blobs/$digest"
+              echo "${digest#sha256:}  $file" | sha256sum --check --quiet
+            done
+          done
+          chmod -R a-w "$MOKS_LAB_MODELS"
+      - name: It works with the real Ollama and all five models
+        run: python3 test.py try

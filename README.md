@@ -20,6 +20,7 @@ every number can be recomputed from the raw files beside it. Until a lab has run
 | [INP budget gate](inp-budget-gate/) | When does the article's budget script fail a build? |
 | [EKS upgrade steps](eks-upgrade-steps/) | What does each upgrade and rollback command do, on AWS's own emulator? |
 | [VPC Lattice canary](vpc-lattice-canary/) | Where do a header rule, a weight of 0 and a refused update send requests, on AWS's own emulator? |
+| [AI on two shared vCPUs](cpu-ai-inference/) | How fast are bge-m3 and four small language models without a GPU? |
 
 ## Tests that run by themselves
 
