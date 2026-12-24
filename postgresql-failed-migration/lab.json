@@ -1,0 +1,10 @@
+{
+  "id": "postgresql-failed-migration",
+  "title": "PostgreSQL: what a migration file leaves behind when it fails halfway",
+  "articles": ["database-migrations-from-github-actions-to-a-private-database-runners-oidc-and"],
+  "needs": ["/usr/lib/postgresql/*/bin/postgres"],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}

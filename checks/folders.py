@@ -4,6 +4,7 @@ Every folder with a lab.json counts, so a new test needs no change to the workfl
 minutes, or that needs a tool the machine doesn't have, runs on the lab desktop only. Those are named on standard error,
 so that a missing run is never mistaken for a passed one.
 """
+import glob
 import json
 import shutil
 import sys
@@ -17,7 +18,7 @@ def here(lab):
     """Why this test can't run on the GitHub machine, or None."""
     if lab["timeout_minutes"] > LONGEST:
         return f"may take {lab['timeout_minutes']} minutes"
-    missing = [n for n in lab["needs"] if n not in FETCHED and not (Path(n).exists() if n.startswith("/") else shutil.which(n))]
+    missing = [n for n in lab["needs"] if n not in FETCHED and not (glob.glob(n) if n.startswith("/") else shutil.which(n))]
     return f"needs {', '.join(missing)}" if missing else None
 
 
