@@ -16,6 +16,7 @@ import json
 import os
 import platform
 import random
+import shutil
 import signal
 import socket
 import statistics
@@ -177,12 +178,12 @@ def forget(model):
 
 
 def borrow(folder):
-    """A model folder that Ollama may write to, with links to the files in STORE, which it may only read."""
-    for kind in ("blobs", "manifests"):
-        for path in (p for p in (STORE / kind).rglob("*") if p.is_file()):
-            link = Path(folder, path.relative_to(STORE))
-            link.parent.mkdir(parents=True, exist_ok=True)
-            link.symlink_to(path)
+    """A model folder that Ollama may write to: copies of the small manifests and links to the files that they name."""
+    if (STORE / "manifests").is_dir():
+        shutil.copytree(STORE / "manifests", Path(folder, "manifests"), copy_function=shutil.copyfile)
+        os.mkdir(Path(folder, "blobs"))
+        for path in (STORE / "blobs").iterdir():
+            Path(folder, "blobs", path.name).symlink_to(path)
 
 
 class Server:
