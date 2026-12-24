@@ -1,0 +1,10 @@
+{
+  "id": "terraform-lifecycle-rules",
+  "title": "Terraform: what prevent_destroy, create_before_destroy and ignore_changes do",
+  "articles": ["terraform-lifecycle-rules-i-rely-on-prevent-destroy-create-before-destroy-and"],
+  "needs": ["terraform"],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "inp-budget-gate",
+  "title": "INP budget: when check-inp.mjs fails a build, without measuring INP",
+  "articles": ["catching-slow-interactions-before-release-measuring-inp-with-playwright-and"],
+  "needs": ["node", "bash"],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}

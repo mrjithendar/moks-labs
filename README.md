@@ -14,6 +14,10 @@ every number can be recomputed from the raw files beside it. Until a lab has run
 | [Node.js streams](nodejs-streams/) | How much memory do four ways to compress a file need? |
 | [Secrets in Terraform state](terraform-state-secrets/) | Where does a sensitive value end up? |
 | [Shell scripting vs Python](shell-vs-python/) | Do the article's examples print what it says? |
+| [Terraform lifecycle rules](terraform-lifecycle-rules/) | What do three lifecycle rules change in plan, apply and state? |
+| [Failed migration](postgresql-failed-migration/) | What does a migration file leave behind when it fails halfway? |
+| [Multi-arch checks](multi-arch-binary-checks/) | Do the checks that need no container tell amd64 and arm64 apart? |
+| [INP budget gate](inp-budget-gate/) | When does the article's budget script fail a build? |
 
 ## Tests that run by themselves
 

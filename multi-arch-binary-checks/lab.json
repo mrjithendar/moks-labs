@@ -1,0 +1,10 @@
+{
+  "id": "multi-arch-binary-checks",
+  "title": "Multi-arch images: the ELF, platform list and Dockerfile checks, without a container",
+  "articles": ["testing-a-multi-arch-container-image-locally-before-you-push-buildkit-qemu-and"],
+  "needs": ["go", "jq", "od", "grep", "bash"],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}
