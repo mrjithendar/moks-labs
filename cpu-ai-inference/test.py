@@ -30,8 +30,14 @@ STORE = Path(os.environ.get("MOKS_LAB_MODELS", "/var/lib/desktop/lab-models"))
 OLLAMA = os.environ.get("MOKS_LAB_OLLAMA", str(STORE / "ollama-0.40.16/bin/ollama"))
 EMBEDDER = "bge-m3:567m"
 WRITERS = ("qwen2.5:0.5b", "qwen3:0.6b", "llama3.2:1b", "qwen3:1.7b")
-# The start of each manifest's SHA-256, as Ollama's library shows it: other weights are another test.
-WEIGHTS = {"bge-m3:567m": "790764642607", "qwen2.5:0.5b": "a8b0c5157701", "qwen3:0.6b": "7df6b6e09427", "llama3.2:1b": "baf6a787fdff", "qwen3:1.7b": "8f68893c685c"}
+# The SHA-256 of each manifest, whose start Ollama's library shows as the model's id: other weights are another test.
+WEIGHTS = {
+    "bge-m3:567m": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "qwen2.5:0.5b": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "qwen3:0.6b": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+    "llama3.2:1b": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+    "qwen3:1.7b": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+}
 ROUNDS, QUERIES, CHUNKS, ANSWERS, TOKENS, CONTEXT = 3, 7, 32, 2, 128, 2048
 COLUMNS = ("round", "model", "what", "trial", "seconds", "tokens_in", "tokens_out", "first_token_s", "tokens_per_s",
            "own_cpu_s", "other_cpu_s", "steal_s", "throttled_s", "memory_mib", "disk_mib")
@@ -156,8 +162,8 @@ def check_models(models):
         if not manifest(model).is_file():
             sys.exit(f"{model} is not in {STORE}")
         found = hashlib.sha256(manifest(model).read_bytes()).hexdigest()
-        if not found.startswith(WEIGHTS[model]):
-            sys.exit(f"{model} has other weights than this test is about: {found[:12]}, not {WEIGHTS[model]}")
+        if found != WEIGHTS[model]:
+            sys.exit(f"{model} has other weights than this test is about: {found[:12]}, not {WEIGHTS[model][:12]}")
     most, free = max(needs(m) for m in models), memory_free()
     if free < most:
         sys.exit(f"The largest model may take {most // MIB} MiB and only {free // MIB} MiB are free. Close programs on the desktop and start the test again.")
@@ -168,6 +174,15 @@ def forget(model):
     for path, _ in files_of(model):
         with path.open("rb") as f:
             os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+
+
+def borrow(folder):
+    """A model folder that Ollama may write to, with links to the files in STORE, which it may only read."""
+    for kind in ("blobs", "manifests"):
+        for path in (p for p in (STORE / kind).rglob("*") if p.is_file()):
+            link = Path(folder, path.relative_to(STORE))
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(path)
 
 
 class Server:
@@ -181,7 +196,9 @@ class Server:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
         self.log = tempfile.TemporaryFile()
-        env = {**os.environ, "OLLAMA_HOST": f"127.0.0.1:{self.port}", "OLLAMA_MODELS": str(STORE), "OLLAMA_NOPRUNE": "1", "OLLAMA_KEEP_ALIVE": "-1",
+        self.models = tempfile.TemporaryDirectory()
+        borrow(self.models.name)
+        env = {**os.environ, "OLLAMA_HOST": f"127.0.0.1:{self.port}", "OLLAMA_MODELS": self.models.name, "OLLAMA_NOPRUNE": "1", "OLLAMA_NO_CLOUD": "1", "OLLAMA_KEEP_ALIVE": "-1",
                "OLLAMA_MAX_LOADED_MODELS": "1", "OLLAMA_NUM_PARALLEL": "1", "OLLAMA_CONTEXT_LENGTH": str(CONTEXT)}
         self.process = subprocess.Popen([*self.command, "serve"], env=env, stdin=subprocess.DEVNULL, stdout=self.log, stderr=self.log, start_new_session=True)
         end = time.monotonic() + 60
@@ -207,6 +224,7 @@ class Server:
                 break
             except subprocess.TimeoutExpired:
                 pass
+        self.models.cleanup()
 
     def said(self):
         self.log.seek(0)
@@ -319,7 +337,7 @@ def environment():
         f"date: {time.strftime('%Y-%m-%d', time.gmtime())}", f"system: {release.get('PRETTY_NAME', 'Linux')}, {platform.machine()}, kernel {platform.release()}",
         f"cpu: {cpu}, {os.cpu_count()} vCPUs on the machine, {cpu_limit():g} for this test", f"memory limit: {f'{most // MIB} MiB' if most else 'none'}",
         f"ollama: {version[-1] if version else 'unknown'}, {threads_to_use()} threads, context {CONTEXT}, one request at a time, no GPU",
-        *(f"model: {m}, manifest {WEIGHTS[m]}, {sum(s for _, s in files_of(m)) / 1e6:.0f} MB on disk" for m in (EMBEDDER, *WRITERS)),
+        *(f"model: {m}, manifest {WEIGHTS[m][:12]}, {sum(s for _, s in files_of(m)) / 1e6:.0f} MB on disk" for m in (EMBEDDER, *WRITERS)),
         f"trials: {ROUNDS} rounds, the order of the models turned round each time",
     ]) + "\n"
 
