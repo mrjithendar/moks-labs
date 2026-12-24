@@ -1,12 +1,29 @@
 # How fast are bge-m3 and small language models on two shared vCPUs?
 
-**Status:** not run yet. The files in `made-up/` are invented and only check the report program.
+**Status:** run on 2026-12-24, see [the results](results/2026-12-24/report.txt). The files in `made-up/` are invented and only
+check the report program.
 
 **Question:** what do embeddings and a small language model deliver on a K3s node without a GPU, when their container may
 use two CPUs?
 
 **What would count against it being usable:** more than a second for one warm question to bge-m3, or fewer than five
 tokens a second from every language model.
+
+## Results
+
+One run on 2026-12-24, on the lab desktop: two vCPUs of an AMD EPYC server. The middle value, with the lowest and the highest.
+
+| Model | Load, s | Speed | First answer | Peak memory, MiB |
+| --- | --- | --- | --- | --- |
+| `bge-m3:567m` | 4.43 (4.20 to 5.26, 3 trials) | 0.75 texts/s (0.71 to 0.75, 3 trials) | 114 ms for a question (82 to 250, 21 trials) | 1265 |
+| `qwen2.5:0.5b` | 1.72 (1.41 to 2.16, 3 trials) | 30.9 tokens/s (17.7 to 37.1, 6 trials) | 0.89 s to the first token (0.71 to 1.68, 6 trials) | 481 |
+| `qwen3:0.6b` | 2.56 (1.90 to 4.24, 3 trials) | 34.6 tokens/s (29.2 to 47.4, 6 trials) | 0.75 s (0.68 to 0.81, 6 trials) | 835 |
+| `llama3.2:1b` | 3.85 (3.82 to 4.83, 3 trials) | 18.9 tokens/s (15.9 to 20.2, 6 trials) | 1.43 s (1.17 to 1.72, 6 trials) | 1423 |
+| `qwen3:1.7b` | 4.04 (3.91 to 8.00, 3 trials) | 20.7 tokens/s (14.6 to 23.0, 6 trials) | 1.92 s (1.83 to 2.37, 6 trials) | 1637 |
+
+Neither outcome that would count against it was seen. Other programs on the server used about one CPU meanwhile (0.38 to 1.86),
+which is part of the spread. `qwen3:0.6b` and `qwen2.5:0.5b` overlap, and so do `qwen3:1.7b` and `llama3.2:1b`, so this run doesn't
+say which of each pair is faster.
 
 ## Method
 
@@ -59,10 +76,11 @@ It needs Python 3.10 or newer, Ollama 0.40.16 and the five models (4.8 GB) in th
 lab desktop, `/var/lib/desktop/lab-models` has both. No account, key or network.
 
 ```bash
-python3 test.py run out         # an estimated 20 minutes on two CPUs
+python3 test.py run out         # 7 and a half minutes on two CPUs
 python3 test.py recompute out   # the report, from the raw file
 ```
 
 ## Changes
 
 - 2026-12-24: first version, before any run.
+- 2026-12-24: the first run, with its raw file. The time that it takes is now a measured one.
