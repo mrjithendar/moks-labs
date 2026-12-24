@@ -1,0 +1,47 @@
+MADE-UP NUMBERS to check the report program. Nobody measured them.
+
+Middle value (lowest to highest, number of trials)
+
+bge-m3:567m, texts of 1,300 characters, about 300 tokens
+  load, files not in memory, s       2.00 (1.00 to 3.00, 3 trials)
+  one warm question, ms              4000 (1000 to 7000, 21 trials)
+  batch of 32 texts, s               64.0 (32.0 to 96.0, 3 trials)
+  texts per second                   0.50 (0.33 to 1.00, 3 trials)
+  tokens per second                  150 (100 to 300, 3 trials)
+  CPUs busy in the batch             2.00 (2.00 to 2.00, 3 trials)
+  peak memory, MiB                   1000 (1000 to 1000, 3 trials)
+
+qwen2.5:0.5b, 100 tokens in, 128 out
+  load, files not in memory, s       2.00 (1.00 to 3.00, 3 trials)
+  tokens per second                  21.5 (11.0 to 32.0, 6 trials)
+  time to first token, s             1.50 (1.00 to 2.00, 6 trials)
+  peak memory, MiB                   100 (100 to 100, 6 trials)
+
+qwen3:0.6b, 100 tokens in, 128 out
+  load, files not in memory, s       2.00 (1.00 to 3.00, 3 trials)
+  tokens per second                  21.5 (11.0 to 32.0, 6 trials)
+  time to first token, s             1.50 (1.00 to 2.00, 6 trials)
+  peak memory, MiB                   200 (200 to 200, 6 trials)
+
+llama3.2:1b, 100 tokens in, 128 out
+  load, files not in memory, s       2.00 (1.00 to 3.00, 3 trials)
+  tokens per second                  21.5 (11.0 to 32.0, 6 trials)
+  time to first token, s             1.50 (1.00 to 2.00, 6 trials)
+  peak memory, MiB                   300 (300 to 300, 6 trials)
+
+qwen3:1.7b, 100 tokens in, 128 out
+  load, files not in memory, s       2.00 (1.00 to 3.00, 3 trials)
+  tokens per second                  21.5 (11.0 to 32.0, 6 trials)
+  time to first token, s             1.50 (1.00 to 2.00, 6 trials)
+  peak memory, MiB                   400 (400 to 400, 6 trials)
+
+What else took CPU during the batches and answers, in CPUs
+  other programs on the machine      0.10 (0.03 to 0.10, 27 trials)
+  taken by the host (steal)          0.00 (0.00 to 0.00, 27 trials)
+  held back by the CPU limit, s      0.50 (0.50 to 1.00, 27 trials)
+
+Raw files (SHA-256)
+  trials.csv    d89720a553d2a08741280d8c66ef7e493c47816f06f83815f224b2f3edf18b7c
+
+One container with a CPU limit on one shared server. Not the speed of the whole server, and not comparable with
+another machine that had more CPUs to use.
