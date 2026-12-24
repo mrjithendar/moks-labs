@@ -1,0 +1,10 @@
+{
+  "id": "vpc-lattice-canary",
+  "title": "VPC Lattice canary: header rule, weights and rollback, on AWS's own emulator",
+  "articles": ["canary-deployments-on-eks-when-vpc-lattice-is-enough-and-when-i-d-keep-a-gateway"],
+  "needs": ["aws", "aws-emulator"],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}

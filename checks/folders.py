@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 LONGEST = 10  # minutes
-FETCHED = {"terraform"}  # the workflow gets it, against its published checksum
+FETCHED = {"terraform", "aws-emulator"}  # the workflow gets them, against a published checksum or signature
 
 
 def here(lab):

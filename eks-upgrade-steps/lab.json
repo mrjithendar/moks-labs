@@ -1,0 +1,10 @@
+{
+  "id": "eks-upgrade-steps",
+  "title": "EKS upgrade: what each command does, on AWS's own emulator",
+  "articles": ["my-eks-upgrade-runbook-control-plane-add-ons-and-node-groups-without-downtime"],
+  "needs": ["aws", "aws-emulator"],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}
