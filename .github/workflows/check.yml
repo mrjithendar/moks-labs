@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # checks/new_tests.py compares with the base
       - name: The result files are the ones that were measured
         working-directory: postgresql-recovery/results
         run: sha256sum --check --quiet SHA256SUMS
@@ -30,6 +31,11 @@ jobs:
         run: |
           python3 checks/test_safety.py
           python3 checks/safety.py
+      - name: The tests for new articles have their shape, and a pull request for one changes nothing else
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: python3 checks/new_tests.py ${BASE:+"$BASE"}
   # Every short test, the way the lab desktop runs it. checks/folders.py finds them and names those that only the desktop
   # can run: they take long or need a tool that this machine doesn't have.
   find:
@@ -44,6 +50,26 @@ jobs:
           persist-credentials: false
       - id: find
         run: echo "folders=$(python3 checks/folders.py)" >> "$GITHUB_OUTPUT"
+  # The way a test for a new article is tried, tried itself: every tool, and no way out.
+  trial:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Did it change?
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          [ -n "$NUMBER" ] || { echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[].filename' > files.txt
+          grep -qE '^(checks|\.github)/' files.txt && echo "run=true" >> "$GITHUB_OUTPUT" || true
+      - if: steps.changed.outputs.run == 'true'
+        run: python3 checks/test_trial.py
   test:
     needs: find
     strategy:
@@ -81,10 +107,14 @@ jobs:
           gpg --batch --status-fd 1 --verify "$deb.sig" "$deb" 2> /dev/null | grep -qE "^\[GNUPG:\] VALIDSIG .* $FINGERPRINT\$"
           sudo dpkg -i "$deb"
       - name: Run the commands of lab.json
-        run: python3 checks/commands.py "$FOLDER"
+        run: |
+          case "$FOLDER" in
+            articles/*) bash checks/trial.sh "$FOLDER" ;;
+            *) python3 checks/commands.py "$FOLDER" ;;
+          esac
   # One name for all of the above, so that a rule for merging into main needs no change when a test is added.
   tests:
-    needs: [check, find, test]
+    needs: [check, find, trial, test]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -93,4 +123,4 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          [ "$RESULTS" = "success success success" ]
+          [ "$RESULTS" = "success success success success" ]
