@@ -1,7 +1,7 @@
 # How fast are bge-m3 and small language models on two shared vCPUs?
 
-**Status:** run on 2026-12-24, see [the results](results/2026-12-24/report.txt). The files in `made-up/` are invented and only
-check the report program.
+**Status:** run on 2026-12-24 and 2026-12-25, see the results of [the first](results/2026-12-24/report.txt) and
+[the second run](results/2026-12-25/report.txt). The files in `made-up/` are invented and only check the report program.
 
 **Question:** what do embeddings and a small language model deliver on a K3s node without a GPU, when their container may
 use two CPUs?
@@ -11,7 +11,9 @@ tokens a second from every language model.
 
 ## Results
 
-One run on 2026-12-24, on the lab desktop: two vCPUs of an AMD EPYC server. The middle value, with the lowest and the highest.
+Two runs on the lab desktop: two vCPUs of an AMD EPYC server. The middle value, with the lowest and the highest.
+
+### 2026-12-24
 
 | Model | Load, s | Speed | First answer | Peak memory, MiB |
 | --- | --- | --- | --- | --- |
@@ -21,9 +23,28 @@ One run on 2026-12-24, on the lab desktop: two vCPUs of an AMD EPYC server. The 
 | `llama3.2:1b` | 3.85 (3.82 to 4.83, 3 trials) | 18.9 tokens/s (15.9 to 20.2, 6 trials) | 1.43 s (1.17 to 1.72, 6 trials) | 1423 |
 | `qwen3:1.7b` | 4.04 (3.91 to 8.00, 3 trials) | 20.7 tokens/s (14.6 to 23.0, 6 trials) | 1.92 s (1.83 to 2.37, 6 trials) | 1637 |
 
-Neither outcome that would count against it was seen. Other programs on the server used about one CPU meanwhile (0.38 to 1.86),
-which is part of the spread. `qwen3:0.6b` and `qwen2.5:0.5b` overlap, and so do `qwen3:1.7b` and `llama3.2:1b`, so this run doesn't
-say which of each pair is faster.
+Other programs on the server used about one CPU meanwhile (0.96, 0.38 to 1.86).
+
+### 2026-12-25
+
+| Model | Load, s | Speed | First answer | Peak memory, MiB |
+| --- | --- | --- | --- | --- |
+| `bge-m3:567m` | 8.14 (7.16 to 12.08, 3 trials) | 0.52 texts/s (0.47 to 0.57, 3 trials) | 186 ms for a question (89 to 1318, 21 trials) | 1265 |
+| `qwen2.5:0.5b` | 3.76 (2.64 to 4.49, 3 trials) | 22.7 tokens/s (18.6 to 30.5, 6 trials) | 1.25 s to the first token (0.81 to 1.75, 6 trials) | 481 |
+| `qwen3:0.6b` | 4.17 (3.10 to 4.78, 3 trials) | 23.4 tokens/s (13.9 to 32.5, 6 trials) | 1.14 s (0.79 to 1.84, 6 trials) | 835 |
+| `llama3.2:1b` | 10.74 (8.11 to 16.98, 3 trials) | 12.2 tokens/s (10.0 to 12.6, 6 trials) | 1.62 s (1.52 to 1.99, 6 trials) | 1423 |
+| `qwen3:1.7b` | 13.28 (6.55 to 20.48, 3 trials) | 11.8 tokens/s (8.8 to 18.2, 6 trials) | 2.61 s (2.23 to 3.81, 6 trials) | 1637 |
+
+Other programs on the server used 0.73 CPUs (0.36 to 1.93).
+
+### Both runs
+
+The middle speed of every model was 27 to 43% lower in the second run. The test doesn't show why: the versions were the same, other
+programs used no more CPU, and the host reported no stolen time. The server's cores are shared with other customers.
+
+Neither outcome that would count against it was seen: the middle value for a warm question stayed under a second, though one of
+the 42 questions took 1.3 seconds, and every language model wrote more than five tokens a second. `qwen3:0.6b` and `qwen2.5:0.5b`
+overlap, and so do `qwen3:1.7b` and `llama3.2:1b`, so these runs don't say which of each pair is faster.
 
 ## Method
 
@@ -76,7 +97,7 @@ It needs Python 3.10 or newer, Ollama 0.40.16 and the five models (4.8 GB) in th
 lab desktop, `/var/lib/desktop/lab-models` has both. No account, key or network.
 
 ```bash
-python3 test.py run out         # 7 and a half minutes on two CPUs
+python3 test.py run out         # 7 and a half to 12 minutes on two CPUs
 python3 test.py recompute out   # the report, from the raw file
 ```
 
@@ -84,3 +105,4 @@ python3 test.py recompute out   # the report, from the raw file
 
 - 2026-12-24: first version, before any run.
 - 2026-12-24: the first run, with its raw file. The time that it takes is now a measured one.
+- 2026-12-25: the second run, slower than the first.
