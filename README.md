@@ -26,10 +26,14 @@ every number can be recomputed from the raw files beside it. Until a lab has run
 
 A folder with a `lab.json` is a test that the lab desktop can run without anyone typing. The file names the article, the
 tools it needs, how long it may take and the exact commands. The desktop runs only what is on `main`, as a user with no
-access to anything else, and hands the output to the article's review page. Publishing stays a person's decision.
+access to anything else, and hands the output to the article's page.
 
 A new or changed test comes as a pull request. `checks/safety.py` looks for keys, addresses, administrator commands,
 installs and downloads. Every test of ten minutes or less also runs on a throwaway GitHub machine, if that has the tools.
 Merging is the approval to run it on the desktop, so read the test first.
+
+The tests in `articles/` are different. Each one is written for a new article and merged once every check has passed, so it
+runs in a closed box ([checks/box.py](checks/box.py)), here and on the desktop: no network, no sockets, no files but its own.
+Its pull request may change nothing but its own folder. `bash checks/trial.sh FOLDER` runs one the same way.
 
 Licensed under the [MIT License](LICENSE).

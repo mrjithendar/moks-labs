@@ -1,9 +1,11 @@
 """python3 checks/test_safety.py: each line of BAD must be caught, each line of GOOD must pass."""
 import json
+import shutil
 import sys
 import tempfile
 from pathlib import Path
 
+import new_tests
 import safety
 
 BAD = [
@@ -33,5 +35,18 @@ for change, good in [({}, True), ({"id": "One!"}, False), ({"minutes": 9}, False
     (folder / "lab.json").write_text(json.dumps({**fine, **change}))
     if (not list(safety.lab(folder / "lab.json", set()))) != good:
         wrong.append(f"lab.json with {change}: expected {'fine' if good else 'a problem'}")
+# The shape of a test for a new article, and what its pull request may change.
+new = folder / "a-test"
+for change, extra, good in [({}, {}, True), ({"id": "other"}, {}, False), ({"timeout_minutes": 30}, {}, False), ({"needs": ["docker"]}, {}, False),
+                            ({"articles": ["a", "b"]}, {}, False), ({}, {"tool.bin": ""}, False), ({}, {"big.txt": "x" * 70_000}, False)]:
+    shutil.rmtree(new, ignore_errors=True)
+    new.mkdir()
+    for name, text in {"lab.json": json.dumps({**fine, "id": "a-test", **change}), "test.py": "", "README.md": "", **extra}.items():
+        (new / name).write_text(text)
+    if (not list(new_tests.shape(new))) != good:
+        wrong.append(f"a test with {change or list(extra)}: expected {'fine' if good else 'a problem'}")
+for name, good in [("articles/a-test/test.py", True), ("articles/a-test-2/test.py", False), ("checks/safety.py", False), (".github/workflows/check.yml", False)]:
+    if (not new_tests.outside([name], "test/a-test")) != good:
+        wrong.append(f"a pull request for a-test that changes {name}: expected {'fine' if good else 'a problem'}")
 print("\n".join(wrong) or f"{len(BAD) + len(BAD_IN_TEST)} bad lines caught, {len(GOOD)} good lines passed, 9 lab.json files judged")
 sys.exit(bool(wrong))

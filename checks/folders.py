@@ -2,7 +2,7 @@
 
 Every folder with a lab.json counts, so a new test needs no change to the workflow. One that may take longer than ten
 minutes, or that needs a tool the machine doesn't have, runs on the lab desktop only. Those are named on standard error,
-so that a missing run is never mistaken for a passed one.
+so that a missing run is never mistaken for a passed one. A test in articles/ always runs here first.
 """
 import glob
 import json
@@ -11,11 +11,14 @@ import sys
 from pathlib import Path
 
 LONGEST = 10  # minutes
+NEW = "articles"  # tests written for new articles: checks/trial.sh gets their tools and runs them in the closed box
 FETCHED = {"terraform", "aws-emulator"}  # the workflow gets them, against a published checksum or signature
 
 
-def here(lab):
+def here(lab, new):
     """Why this test can't run on the GitHub machine, or None."""
+    if new:  # nothing else runs these before the desktop does, so they never go untried: a missing tool fails the trial
+        return None
     if lab["timeout_minutes"] > LONGEST:
         return f"may take {lab['timeout_minutes']} minutes"
     missing = [n for n in lab["needs"] if n not in FETCHED and not (glob.glob(n) if n.startswith("/") else shutil.which(n))]
@@ -25,7 +28,7 @@ def here(lab):
 def main():
     run = []
     for manifest in sorted(Path().glob("**/lab.json")):
-        why = here(json.loads(manifest.read_text()))
+        why = here(json.loads(manifest.read_text()), manifest.parts[0] == NEW)
         if why:
             print(f"On the lab desktop only: {manifest.parent}, {why}", file=sys.stderr)
         else:

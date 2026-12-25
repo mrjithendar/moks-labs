@@ -1,0 +1,11 @@
+{
+  "node": {"version": "v26.15.0", "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz", "sha256": "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6", "programs": {"node": "node-v26.15.0-linux-x64/bin/node"}},
+  "go": {"version": "1.27.5", "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz", "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91", "programs": {"go": "go/bin/go", "gofmt": "go/bin/gofmt"}},
+  "kubectl": {"version": "v1.37.2", "url": "https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl", "sha256": "c04487523e7aa7d1493f7808174c899db93d7a9cf57531420cd76b9bd415f8f4", "programs": {"kubectl": "kubectl"}},
+  "helm": {"version": "v4.3.2", "url": "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz", "sha256": "d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983", "programs": {"helm": "linux-amd64/helm"}},
+  "terraform": {"version": "1.16.6", "url": "https://releases.hashicorp.com/terraform/1.16.6/terraform_1.16.6_linux_amd64.zip", "sha256": "38034b38d03096399a7a1264a14561a8029b2b496fd1f169452656e53968f1b7", "programs": {"terraform": "terraform"}},
+  "tofu": {"version": "1.13.11", "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz", "sha256": "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44", "programs": {"tofu": "tofu"}},
+  "promtool": {"version": "3.17.0", "url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-amd64.tar.gz", "sha256": "9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427", "programs": {"promtool": "prometheus-3.17.0.linux-amd64/promtool"}},
+  "actionlint": {"version": "1.7.12", "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz", "sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8", "programs": {"actionlint": "actionlint"}},
+  "hadolint": {"version": "2.16.1", "url": "https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64", "sha256": "a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244", "programs": {"hadolint": "hadolint-linux-x86_64"}}
+}
