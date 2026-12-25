@@ -1,0 +1,10 @@
+{
+  "id": "minhash-lsh-near-duplicate-detection-news-stories",
+  "title": "Near-duplicate news: URL hashes, shingles and a MinHash estimate",
+  "articles": ["minhash-lsh-near-duplicate-detection-news-stories"],
+  "needs": ["python3"],
+  "minutes": 1,
+  "timeout_minutes": 5,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}
