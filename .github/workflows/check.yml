@@ -24,6 +24,8 @@ jobs:
           cmp "$RUNNER_TEMP/out/restore.csv" results/restore.csv
           cmp "$RUNNER_TEMP/out/summary.json" results/summary.json
       - name: The scripts parse
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache # not next to the scripts: a test's folder holds only its own files
         run: |
           git ls-files -z '*.py' | xargs -0 python3 -m py_compile
           git ls-files -z '*.sh' | xargs -0 -r -n 1 bash -n
