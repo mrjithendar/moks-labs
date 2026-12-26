@@ -1,0 +1,23 @@
+{
+  "id": "github-actions-concurrency",
+  "title": "Check actionlint verdicts, the newest-commit step and lost-runs.sh from the concurrency article",
+  "articles": [
+    "github-actions-concurrency"
+  ],
+  "needs": [
+    "python3",
+    "bash",
+    "git",
+    "jq",
+    "actionlint"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
