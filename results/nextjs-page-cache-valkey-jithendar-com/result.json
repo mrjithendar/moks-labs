@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/nextjs-page-cache-valkey-jithendar-com",
+  "test": "nextjs-page-cache-valkey-jithendar-com",
+  "run": 1,
+  "passed": true,
+  "checks": 31,
+  "finishedAt": "2026-12-26T06:05:05.000Z",
+  "milliseconds": 5000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/cb95c4c45cab/articles/nextjs-page-cache-valkey-jithendar-com",
+  "command": "node check.mjs"
+}
