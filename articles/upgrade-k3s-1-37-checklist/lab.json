@@ -1,0 +1,24 @@
+{
+  "id": "upgrade-k3s-1-37-checklist",
+  "title": "k3s upgrade checklist: jq policy filter, config file, tar backup and fatal count",
+  "articles": [
+    "upgrade-k3s-1-37-checklist"
+  ],
+  "needs": [
+    "python3",
+    "bash",
+    "jq",
+    "yq",
+    "tar",
+    "gzip"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
