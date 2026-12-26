@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/trivy-vs-grype",
+  "test": "trivy-vs-grype",
+  "run": 1,
+  "passed": true,
+  "checks": 0,
+  "finishedAt": "2026-12-26T14:19:26.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/bdd02b0015a8/articles/trivy-vs-grype",
+  "command": "python3 test.py"
+}
