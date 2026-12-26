@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/cpu-ai-inference-benchmarks-k3s-statistics",
+  "test": "cpu-ai-inference",
+  "run": 5,
+  "passed": true,
+  "checks": 0,
+  "finishedAt": "2026-12-25T02:37:34.000Z",
+  "milliseconds": 779000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/f7d708fa16ed/cpu-ai-inference",
+  "command": "python3 test.py recompute out"
+}
