@@ -1,0 +1,40 @@
+# Chart argo-cd, installed by argocd.tf and served at https://example.com/argocd. Whatever ends TLS must pass /argocd on
+# as it is: Argo CD serves under that prefix itself.
+fullnameOverride: argocd
+configs:
+  cm:
+    url: https://example.com/argocd
+    admin.enabled: true
+    users.anonymous.enabled: false
+  params:
+    server.insecure: true
+    server.rootpath: /argocd
+    server.basehref: /argocd
+  rbac:
+    policy.default: ''
+server:
+  replicas: 1
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+controller:
+  replicas: 1
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: '1', memory: 1Gi}
+repoServer:
+  replicas: 1
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: '1', memory: 1Gi}
+
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  enabled: false

@@ -1,0 +1,125 @@
+# Copy to .github/workflows/pipeline.yml, with this folder's other files at the top of the repository.
+#   check   every pull request and push: the tests
+#   image   every pull request and push: build the image, start it, scan it
+#   release a push to the default branch, after both: build, smoke-test, push latest, write a release record
+#   deploy  after release, only when the repository variable DEPLOY is "true": Argo CD syncs and restarts, then the
+#           running commit is checked
+name: Pipeline
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false # a release is never cut halfway
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }} # lower case only: write it out if your repository's name has capitals
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: scripts/no-outside-symlinks.sh
+      - run: python3 -m unittest discover -s tests
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Build it and start it as a pod would
+        env:
+          COMMIT: ${{ github.sha }}
+        run: |
+          docker build --build-arg "GIT_COMMIT=$COMMIT" -t app:ci .
+          docker run -d --name smoke --read-only --cap-drop ALL -p 8080:8080 app:ci
+          scripts/smoke.sh http://localhost:8080 "$COMMIT"
+      - name: Refuse a fixable serious weakness
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: app:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  release:
+    needs: [check, image] # nothing untested is pushed, and nothing that the scan refused
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Sign in to the registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Build, smoke-test and push
+        run: |
+          docker build --build-arg "GIT_COMMIT=$COMMIT" -t "$IMAGE:latest" .
+          docker run -d --name smoke --read-only --cap-drop ALL -p 8080:8080 "$IMAGE:latest"
+          scripts/smoke.sh http://localhost:8080 "$COMMIT"
+          docker rm -f smoke
+          docker push "$IMAGE:latest"
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:latest" | cut -d@ -f2)"
+          mkdir -p release
+          scripts/release-record.sh app "$COMMIT" "$digest" "$GITHUB_RUN_ID" | tee release/app.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-app-${{ github.sha }}
+          path: release/app.json
+          retention-days: 90
+
+  deploy:
+    needs: release
+    if: vars.DEPLOY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      ARGOCD_SERVER: ${{ vars.ARGOCD_SERVER }} # argocd.example.com
+      # A token of an Argo CD project role that may only get, sync and restart this application. CI has no Kubernetes login.
+      ARGOCD_AUTH_TOKEN: ${{ secrets.ARGOCD_AUTH_TOKEN }}
+      ARGOCD_VERSION: v3.5.6
+      ARGOCD_SHA256: db9d17b70593d3f86a4dcf08d9ebbb85a42e995426ac5f928b737260656102d3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install the argocd program, checked because it holds the token
+        run: |
+          curl -fsSLo argocd "https://github.com/argoproj/argo-cd/releases/download/$ARGOCD_VERSION/argocd-linux-amd64"
+          echo "$ARGOCD_SHA256  argocd" | sha256sum --check --strict
+          install -m 0755 argocd /usr/local/bin/argocd
+      # Git first, then the image: a sync can't see that latest moved, so the restart is what brings the new build in.
+      - name: Sync, then restart onto the new image
+        run: |
+          argocd --grpc-web app sync app --timeout 600
+          argocd --grpc-web app actions run app restart --kind Deployment --resource-name app
+          argocd --grpc-web app wait app --sync --health --timeout 600
+      - name: The site runs this commit
+        env:
+          ADDRESS: ${{ vars.APP_ADDRESS }} # https://app.example.com
+          COMMIT: ${{ github.sha }}
+        run: |
+          for _ in $(seq 1 30); do
+            scripts/smoke.sh "$ADDRESS" "$COMMIT" 1 && exit 0
+            sleep 10
+          done
+          exit 1

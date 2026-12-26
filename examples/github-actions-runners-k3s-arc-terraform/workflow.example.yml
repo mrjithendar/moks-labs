@@ -1,0 +1,11 @@
+# Copy to .github/workflows/ of a repository that the GitHub App is installed on.
+name: Try the runners
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  hello:
+    runs-on: k3s # the scale set's name, without a "self-hosted" label
+    timeout-minutes: 10
+    steps:
+      - run: uname -m && docker version --format '{{.Server.Version}}'

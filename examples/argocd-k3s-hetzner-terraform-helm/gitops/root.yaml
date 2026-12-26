@@ -1,0 +1,20 @@
+# App of apps. Syncing it writes the Application objects in apps/ and nothing else, so a Synced root says nothing about the
+# workloads themselves.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-root
+  namespace: argocd
+spec:
+  project: demo-root
+  source:
+    repoURL: https://github.com/example-org/gitops.git
+    targetRevision: main
+    path: gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false # deleting a file here must not delete a running application
+      selfHeal: true
