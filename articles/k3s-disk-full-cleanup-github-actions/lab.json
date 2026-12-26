@@ -1,0 +1,22 @@
+{
+  "id": "k3s-disk-full-cleanup-github-actions",
+  "title": "k3s disk cleanup: jq unused-image filter, prune retry logic, pod loop, masking, YAML",
+  "articles": [
+    "k3s-disk-full-cleanup-github-actions"
+  ],
+  "needs": [
+    "python3",
+    "bash",
+    "jq",
+    "yq"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
