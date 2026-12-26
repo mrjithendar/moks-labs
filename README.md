@@ -24,6 +24,11 @@ every number can be recomputed from the raw files beside it. Until a lab has run
 | [cert-manager renewal](cert-manager-renewal/) | When is a certificate renewed, with which key, and how long does cert-manager wait after a failure? |
 | [Gateway API with Istio](gateway-api-istio/) | What does Istio make of a Gateway and its routes, and which requests get through? |
 
+## Code from the articles
+
+[`examples/`](examples/) holds copy-ready versions of the code that some articles describe. They are examples and not labs:
+nothing there runs on the lab desktop, and no number there is a measurement.
+
 ## Tests that run by themselves
 
 A folder with a `lab.json` is a test that the lab desktop can run without anyone typing. The file names the article, the

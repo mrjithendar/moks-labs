@@ -1,0 +1,19 @@
+# Only with Istio: the routing table of the host. The first match wins, and a path that no delegate takes goes to the site.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: example-com
+  namespace: istio-ingress
+spec:
+  hosts: [example.com]
+  gateways: [istio-ingress/public]
+  http:
+    - name: argocd
+      match:
+        - uri: {prefix: /argocd}
+      delegate: {name: argocd, namespace: argocd}
+    - name: site
+      route:
+        - destination:
+            host: site.default.svc.cluster.local
+            port: {number: 80}

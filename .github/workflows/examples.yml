@@ -1,0 +1,58 @@
+name: Check the examples
+on:
+  pull_request:
+    paths: ["examples/**", ".github/workflows/examples.yml"]
+  push:
+    branches: [main]
+    paths: ["examples/**", ".github/workflows/examples.yml"]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run: {working-directory: examples}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - name: The pipeline's service and scripts
+        working-directory: examples/moks-sre-github-actions-ci-cd-pipeline
+        run: |
+          python -m unittest discover -s tests
+          GIT_COMMIT=abc123 python app.py & sleep 1
+          scripts/smoke.sh http://localhost:8080 abc123
+          if scripts/smoke.sh http://localhost:8080 def456; then exit 1; fi
+      - name: The runner image's tag
+        run: github-actions-runners-k3s-arc-terraform/check-image-tag.sh
+      - name: The agent
+        working-directory: examples/langchain-vs-langgraph-sre-agent-moks
+        run: |
+          python -m venv /tmp/agent && /tmp/agent/bin/pip install -q -r requirements.txt
+          /tmp/agent/bin/python -m unittest discover -s tests
+      # Everything but the model: torch and its weights are large, and the tests use a stand-in.
+      - name: The reranker
+        working-directory: examples/pytorch-rag-reranking-moks-sre-agent
+        run: |
+          python -m venv /tmp/reranker
+          grep -E '^(annotated|anyio|certifi|fastapi|h11|httpcore|httpx|idna|prometheus_client|pydantic|starlette|typing)' requirements.txt > /tmp/light.txt
+          /tmp/reranker/bin/pip install -q -r /tmp/light.txt pytest==9.2.0 pytest-asyncio==1.4.1.post1
+          /tmp/reranker/bin/python -m pytest tests -q
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        folder: [argocd-k3s-hetzner-terraform-helm, github-actions-runners-k3s-arc-terraform]
+    defaults:
+      run: {working-directory: "examples/${{ matrix.folder }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: terraform test

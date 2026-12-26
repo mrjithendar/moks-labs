@@ -1,0 +1,54 @@
+# Only with istio = true: the route for /argocd, and the ports that Prometheus reads from the sidecars.
+extraObjects:
+  # /argocd on the Istio gateway: a delegate, so it names no host and no gateway. The root VirtualService sends /argocd here
+  # (root-virtualservice.example.yaml). Argo CD serves under /argocd itself, in plain HTTP.
+  - apiVersion: networking.istio.io/v1
+    kind: VirtualService
+    metadata:
+      name: argocd
+      namespace: argocd
+    spec:
+      http:
+        # Only needed behind Cloudflare or another cache. The API answers without Cache-Control, so a cache may keep one
+        # visitor's answer and give it to the next. no-store keeps every answer out of it, and no-transform stops it from
+        # rewriting the page's scripts.
+        - name: argocd-api
+          match:
+            - uri: {prefix: /argocd/api/}
+          headers:
+            response:
+              set: {cache-control: 'no-store, no-transform'}
+          route:
+            - destination:
+                host: argocd-server.argocd.svc.cluster.local
+                port: {number: 80}
+        # Argo CD answers a page two ways. A request that accepts text/html gets index.html with the right base address,
+        # and it isn't cached. Any other request gets the file as built, which can be cached and shows a blank page. So
+        # every request is made to accept text/html.
+        - name: argocd
+          headers:
+            request:
+              set: {accept: text/html}
+            response:
+              add: {cache-control: no-transform}
+          route:
+            - destination:
+                host: argocd-server.argocd.svc.cluster.local
+                port: {number: 80}
+  # Prometheus, in namespace monitoring, reads the sidecars' own ports: 15020 for merged metrics, 15090 for Envoy's.
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: istio-sidecars
+      namespace: argocd
+    spec:
+      podSelector: {}
+      policyTypes: [Ingress]
+      ingress:
+        - from:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: monitoring
+          ports:
+            - {port: 15020, protocol: TCP}
+            - {port: 15090, protocol: TCP}

@@ -1,0 +1,33 @@
+# What the Applications in apps/ may use: one repository, one namespace, and only these kinds. Secrets are left out on
+# purpose, so Argo CD can neither create nor delete one.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: demo
+  namespace: argocd
+spec:
+  description: The demo application
+  sourceRepos: [https://github.com/example-org/gitops.git]
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: hello}
+  clusterResourceWhitelist:
+    - {group: "", kind: Namespace}
+  namespaceResourceWhitelist:
+    - {group: "", kind: Service}
+    - {group: apps, kind: Deployment}
+    - {group: apps, kind: ReplicaSet} # these two only so that the page shows pods, logs and events
+    - {group: "", kind: Pod}
+---
+# The root writes Application objects into namespace argocd. So it has a project of its own, and `demo` never gets that right.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: demo-root
+  namespace: argocd
+spec:
+  description: App of apps for demo
+  sourceRepos: [https://github.com/example-org/gitops.git]
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: argocd}
+  namespaceResourceWhitelist:
+    - {group: argoproj.io, kind: Application}

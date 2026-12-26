@@ -1,0 +1,16 @@
+# Only with shared_redis = true: Argo CD's cache on a Valkey or Redis that other applications use too.
+# Every key that Argo CD writes has a lifetime, so a server with volatile-lru may evict it. Argo CD then works it out again.
+configs:
+  params:
+    # The database that Argo CD's user may open. In Valkey 9 an ACL can pin it:
+    #   user argocd on ><password> ~* &* +@all -@admin -flushall -swapdb db=7
+    redis.db: "7"
+redis:
+  enabled: false
+redis-ha:
+  enabled: false
+externalRedis:
+  host: valkey-master.redis.svc.cluster.local
+  port: 6379
+  # Holds redis-username and redis-password, written by argocd.tf.
+  existingSecret: argocd-redis-valkey
