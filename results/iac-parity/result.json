@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/opentofu-guide-migrate-real-terraform-setup",
+  "test": "iac-parity",
+  "run": 4,
+  "passed": true,
+  "checks": 0,
+  "finishedAt": "2026-12-23T03:32:44.000Z",
+  "milliseconds": 234000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/1f60e382c687/iac-parity",
+  "command": "python3 test.py recompute out"
+}
