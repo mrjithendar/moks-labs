@@ -1,0 +1,19 @@
+{
+  "id": "prompt-versioning-and-evaluation",
+  "title": "Prompt comparison harness: regression gate output and exit codes",
+  "articles": [
+    "prompt-versioning-and-evaluation"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
