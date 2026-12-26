@@ -1,0 +1,20 @@
+{
+  "id": "python-vs-typescript",
+  "title": "Python vs TypeScript side-by-side examples: stated outputs and runtime-behaviour claims",
+  "articles": [
+    "python-vs-typescript"
+  ],
+  "needs": [
+    "python3",
+    "node"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
