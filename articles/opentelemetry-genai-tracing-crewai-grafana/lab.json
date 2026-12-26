@@ -1,0 +1,19 @@
+{
+  "id": "opentelemetry-genai-tracing-crewai-grafana",
+  "title": "CrewAI tracing: contextvars across run_in_executor, token sum, key filter and regex",
+  "articles": [
+    "opentelemetry-genai-tracing-crewai-grafana"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
