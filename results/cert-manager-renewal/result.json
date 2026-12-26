@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/how-does-cert-manager-renew-certificate-bztt",
+  "test": "cert-manager-renewal",
+  "run": 4,
+  "passed": true,
+  "checks": 42,
+  "finishedAt": "2026-12-26T05:21:14.000Z",
+  "milliseconds": 89000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/b57e0905642e/cert-manager-renewal",
+  "command": "python3 test.py"
+}
