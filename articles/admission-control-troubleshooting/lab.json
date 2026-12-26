@@ -1,0 +1,21 @@
+{
+  "id": "admission-control-troubleshooting",
+  "title": "jq filter for fail-closed parameterised policies and the k3s drop-in file content",
+  "articles": [
+    "admission-control-troubleshooting"
+  ],
+  "needs": [
+    "python3",
+    "bash",
+    "jq"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
