@@ -1,0 +1,20 @@
+{
+  "id": "moks-cms-case-study-self-maintaining-technical-art-425af77",
+  "title": "Verification outcomes list and evidence-expiry rule from the case study",
+  "articles": [
+    "moks-cms-case-study-self-maintaining-technical-articles"
+  ],
+  "needs": [
+    "python3",
+    "node"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
