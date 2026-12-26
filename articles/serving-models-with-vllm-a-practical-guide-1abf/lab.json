@@ -1,0 +1,21 @@
+{
+  "id": "serving-models-with-vllm-a-practical-guide-1abf",
+  "title": "vLLM on Kubernetes: manifest consistency, node label and column commands, and PromQL queries",
+  "articles": [
+    "serving-models-with-vllm-a-practical-guide-1abf"
+  ],
+  "needs": [
+    "python3",
+    "kubectl",
+    "promtool"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
