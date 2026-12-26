@@ -67,7 +67,10 @@ sp = os.path.join(T, 'image-size.sh')
 open(sp, 'w').write(SCRIPT)
 os.chmod(sp, 0o755)
 
-ref_c = len(subprocess.run('gzip -c ' + data + ' | wc -c', shell=True, capture_output=True, text=True).stdout.split()[0:1] and subprocess.run('gzip -c ' + data, shell=True, capture_output=True).stdout)
+# expected compressed size: gzip of the stream read from stdin (as in the article's pipe),
+# not of a named file, because gzip stores the file name in its header
+with open(data, 'rb') as fh:
+    ref_c = len(subprocess.run(['gzip', '-c'], stdin=fh, capture_output=True).stdout)
 
 def run(bu, bc, size, extra=None, shell='bash'):
     bp = os.path.join(T, 'b.json')
@@ -101,10 +104,8 @@ check(round((480937987 - 489574089) * 100 / 489574089, 1) == -1.8, 'compressed n
 check(3.9 < 1981543239 / 491626546 < 4.1, 'unpacked size is about four times the earlier one', 1981543239 / 491626546)
 
 # --- gate behaviour with the article's own baseline ---
-comp_ok = ref_c  # compressed size produced by the stub
 r = run(2278774724, ref_c, 2278774724)
 check(r.returncode == 0, 'unpacked size exactly at 2,278,774,724 passes', (r.returncode, r.stdout))
-r = run(2278774724 * 100 // 115, ref_c, 2278774725)
 r2 = run(bu, ref_c, 2278774725)
 check(r2.returncode == 1, 'unpacked size of 2,278,774,725 against the 1,981,543,239 baseline fails (exit 1)', (r2.returncode, r2.stdout))
 r = run(1000000, ref_c, 1149000)
@@ -118,7 +119,7 @@ check(r.returncode == 0 and u and u[3].startswith('-50.0'), 'a smaller image pri
 # either size can fail
 r = run(1000000, 1, 1000000)
 u = cell(r.stdout, 'uncompressed'); c = cell(r.stdout, 'compressed')
-check(r.returncode == 1 and u[3].startswith('+0.0'), 'compressed size alone over the limit fails the gate', (r.returncode, r.stdout))
+check(r.returncode == 1 and u and u[3].startswith('+0.0'), 'compressed size alone over the limit fails the gate', (r.returncode, r.stdout))
 r = run(1000, ref_c, 2000)
 check(r.returncode == 1, 'uncompressed size alone over the limit fails the gate', (r.returncode, r.stdout))
 
@@ -133,6 +134,7 @@ check(r.returncode == 0, 'baseline set to the printed numbers exits 0', (r.retur
 bp = os.path.join(T, 'null.json')
 open(bp, 'w').write('{"uncompressed_bytes": null, "compressed_bytes": null}')
 env = dict(os.environ, PATH=BIN + ':' + os.environ['PATH'], FAKE_SIZE='5000', FAKE_FILE=data)
+env.pop('GITHUB_STEP_SUMMARY', None)
 r = subprocess.run(['bash', sp, 'img:test', bp], capture_output=True, text=True, env=env, timeout=60)
 check(r.returncode == 0 and r.stdout.count('none recorded') == 2, 'null baseline reports sizes and skips the gate', (r.returncode, r.stdout))
 
