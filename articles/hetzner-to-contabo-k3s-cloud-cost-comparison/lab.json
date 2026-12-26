@@ -1,0 +1,19 @@
+{
+  "id": "hetzner-to-contabo-k3s-cloud-cost-comparison",
+  "title": "k3s hosting cost table: sums, EUR conversion, ratios and size claims",
+  "articles": [
+    "hetzner-to-contabo-k3s-cloud-cost-comparison"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
