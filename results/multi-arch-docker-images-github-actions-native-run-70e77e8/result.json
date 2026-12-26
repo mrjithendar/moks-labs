@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/multi-arch-docker-images-github-actions-native-runners",
+  "test": "multi-arch-docker-images-github-actions-native-run-70e77e8",
+  "run": 1,
+  "passed": true,
+  "checks": 6,
+  "finishedAt": "2026-12-26T06:54:38.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/f1fb4c2f4367/articles/multi-arch-docker-images-github-actions-native-run-70e77e8",
+  "command": "python3 test.py"
+}

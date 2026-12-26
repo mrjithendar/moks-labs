@@ -1,0 +1,9 @@
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+jq-1.7
+ok     index with arm64 and amd64 prints "linux/amd64 linux/arm64" and does not fail
+ok     unknown/unknown attestation entries and entries without platform are not counted
+ok     arm64-only index (plus attestation) fails the check with the error message
+ok     plain image manifest (no platform list) prints none and fails with "no platform list"
+ok     an index with a third platform also fails: platforms must be exactly the two
+ok     publish joins pr-N-arm64 and pr-N-amd64 under pr-N, then points latest at pr-N
+failures: 0
