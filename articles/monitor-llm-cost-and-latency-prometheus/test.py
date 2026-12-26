@@ -195,10 +195,12 @@ check(ok, 'changing 0.95 to 0.5 gives the p50 (1.5 s for calls spread evenly in 
 
 TL = ['0.1', '0.25', '0.5', '1', '2', '5', '10', '+Inf']
 QT = 'histogram_quantile(0.99, sum by (le, model) (rate(llm_time_to_first_token_seconds_bucket[5m])))'
+# the article's query is wrapped so the float result is compared with a tolerance (promtool prints 0.7500000000000017)
+QTW = 'abs(' + QT + ' - 0.75) < bool 1e-9'
 t = tests_text('1m', hist('llm_time_to_first_token_seconds', TL, [0, 0, 98, 100, 100, 100, 100, 100]),
-               expr_test(QT, '20m', '{model="model-a"}', 0.75))
+               expr_test(QTW, '20m', '{model="model-a"}', 1))
 ok, out = case('ttft', RULES, t)
-check(ok, 'time-to-first-token p99 query keeps the model label and interpolates inside the bucket', out)
+check(ok, 'time-to-first-token p99 query keeps the model label and interpolates inside the bucket (0.75 s)', out)
 
 QR = 'sum by (model) (rate(llm_tokens_total{direction="output"}[5m]))'
 t = tests_text('1m', [('llm_tokens_total{provider="provider-a",model="model-a",direction="output"}', '0+60x40'),
