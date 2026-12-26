@@ -1,0 +1,13 @@
+python 3.12.3 | shell: /usr/bin/dash
+dash found
+ok      hardened web container: script prints the output shown in the article
+ok      busybox with no security context: script prints the output shown in the article
+ok      CapEff 00000000a80425fb decodes to exactly 14 capabilities
+ok      script removes the test file it created
+ok      labels are padded so values start in the same column
+ok      mask 00000000a80435fb shows NET_ADMIN in addition to the 14 defaults
+ok      CapEff 0 and CapBnd 0000000000000400: none in use, limit is NET_BIND_SERVICE
+ok      uid 10001 with gid 0 prints as in the article's 'id' example (gid=0)
+ok      non-zero uid_map is shown as own namespace with the node uid
+ok      permission error (not read-only) gives 'not writable by this user, but not read-only'
+failures: 0
