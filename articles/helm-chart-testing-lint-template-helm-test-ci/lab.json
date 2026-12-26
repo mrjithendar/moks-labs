@@ -6,7 +6,8 @@
   ],
   "needs": [
     "python3",
-    "helm"
+    "helm",
+    "bash"
   ],
   "minutes": 2,
   "timeout_minutes": 10,

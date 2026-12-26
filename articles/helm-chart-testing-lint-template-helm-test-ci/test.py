@@ -1,4 +1,4 @@
-import os, subprocess, sys, shutil, tempfile, json
+import os, subprocess, sys, shutil, tempfile, json, re
 
 TMP = tempfile.mkdtemp(dir=os.environ.get('TMPDIR'))
 HOME = TMP + '/home'
@@ -45,8 +45,17 @@ if not shutil.which('helm'):
     print('NOT OK - helm is not installed')
     sys.exit(1)
 
-print('helm:', run(['version', '--short'])[1].strip())
+VER = run(['version', '--short'])[1].strip()
+print('helm:', VER)
 print('python:', sys.version.split()[0])
+# The article says the $ref rejection exists since Helm 4.3.3 and 3.22.2, so that
+# statement is only compared on a Helm version at or after those.
+m = re.search(r'v?(\d+)\.(\d+)\.(\d+)', VER)
+vt = tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
+if vt[0] >= 4:
+    FIXED = vt >= (4, 3, 3)
+else:
+    FIXED = vt[0] == 3 and vt >= (3, 22, 2)
 
 CERT = '''{{- if .Capabilities.APIVersions.Has "cert-manager.io/v1" }}
 apiVersion: v1
@@ -167,10 +176,13 @@ write(ext, json.dumps({'type': 'integer'}))
 ref = 'file' + '://' + ext
 schema2 = {'type': 'object', 'properties': {'replicaCount': {'$ref': ref}}}
 r = chart('refchart', {'cm.yaml': CM}, schema=schema2)
-rc, out, _ = run(['template', 'refchart', r])
-check(rc != 0, 'a schema with a $ref to a file address fails helm template (4.3.3 / 3.22.2 and later)', out)
-rc, out, _ = run(['lint', r])
-check(rc != 0, 'a schema with a $ref to a file address fails helm lint (4.3.3 / 3.22.2 and later)', out)
+if FIXED:
+    rc, out, _ = run(['template', 'refchart', r])
+    check(rc != 0, 'a schema with a $ref to a file address fails helm template (4.3.3 / 3.22.2 and later)', out)
+    rc, out, _ = run(['lint', r])
+    check(rc != 0, 'a schema with a $ref to a file address fails helm lint (4.3.3 / 3.22.2 and later)', out)
+else:
+    print('skip - installed helm %s is older than 4.3.3 / 3.22.2, so the article does not claim the $ref rejection for it' % VER)
 
 # ---- flags of layer 5 (help text only, no cluster)
 rc, h, _ = run(['install', '--help'])
