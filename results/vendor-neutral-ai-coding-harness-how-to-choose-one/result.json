@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/vendor-neutral-ai-coding-harness-how-to-choose-one",
+  "test": "vendor-neutral-ai-coding-harness-how-to-choose-one",
+  "run": 1,
+  "passed": true,
+  "checks": 0,
+  "finishedAt": "2026-12-26T06:39:48.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/71acba9990dc/articles/vendor-neutral-ai-coding-harness-how-to-choose-one",
+  "command": "python3 test.py"
+}
