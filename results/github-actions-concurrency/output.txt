@@ -1,0 +1,19 @@
+git version 2.43.0
+1.7.12
+jq-1.7
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+ok     actionlint accepts workflow file 1
+ok     actionlint accepts workflow file 2
+ok     actionlint accepts workflow file 4
+ok     actionlint rejects workflow file 3
+ok     actionlint message for queue is: unexpected key "queue" for "concurrency" section. expected one of "cancel-in-progress", "group"
+ok     in file 3 actionlint rejects only the queue key (one error)
+setup push exit 0 
+ok     newest commit: step writes deploy=true
+ok     older commit: step writes deploy=false
+ok     older commit: step prints the notice that the ref has moved on
+ok     unreachable remote: step stops with an error and does not allow the deploy
+ok     lost-runs.sh lists cancelled runs without jobs (start, end, 7-char commit, event, run id; two spaces apart)
+ok     lost-runs.sh skips a cancelled run that did start jobs
+
+all statements ok

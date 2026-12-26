@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/github-actions-concurrency",
+  "test": "github-actions-concurrency",
+  "run": 1,
+  "passed": true,
+  "checks": 12,
+  "finishedAt": "2026-12-26T14:16:29.000Z",
+  "milliseconds": 2000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/9016c3ac47e8/articles/github-actions-concurrency",
+  "command": "python3 test.py"
+}
