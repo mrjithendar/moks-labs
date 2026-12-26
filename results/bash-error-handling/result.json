@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/bash-error-handling",
+  "test": "bash-error-handling",
+  "run": 3,
+  "passed": true,
+  "checks": 19,
+  "finishedAt": "2026-12-24T04:05:33.000Z",
+  "milliseconds": 3000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/903087561212/bash-error-handling",
+  "command": "python3 test.py"
+}
