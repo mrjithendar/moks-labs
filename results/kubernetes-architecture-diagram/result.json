@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/kubernetes-architecture-diagram",
+  "test": "kubernetes-architecture-diagram",
+  "run": 1,
+  "passed": true,
+  "checks": 10,
+  "finishedAt": "2026-12-26T18:45:51.000Z",
+  "milliseconds": 82000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/65b68eff2547/emulated/kubernetes-architecture-diagram",
+  "command": "python3 steps.py"
+}
