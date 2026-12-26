@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/llmops-mlops-a-practical-guide-for-ml-platform-engineers-tq8j",
+  "test": "llmops-mlops-a-practical-guide-for-ml-platform-eng-c1339fa",
+  "run": 1,
+  "passed": true,
+  "checks": 15,
+  "finishedAt": "2026-12-26T06:50:39.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/7ab6515f3aac/articles/llmops-mlops-a-practical-guide-for-ml-platform-eng-c1339fa",
+  "command": "python3 test.py"
+}
