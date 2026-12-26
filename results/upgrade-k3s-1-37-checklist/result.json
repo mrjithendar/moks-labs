@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/upgrade-k3s-1-37-checklist",
+  "test": "upgrade-k3s-1-37-checklist",
+  "run": 1,
+  "passed": true,
+  "checks": 16,
+  "finishedAt": "2026-12-26T06:43:58.000Z",
+  "milliseconds": 0,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/68f13130fe12/articles/upgrade-k3s-1-37-checklist",
+  "command": "python3 test.py"
+}

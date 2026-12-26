@@ -1,0 +1,21 @@
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+jq-1.7
+yq (https://github.com/mikefarah/yq/) version v4.55.1
+tar (GNU tar) 1.35
+ok jq filter runs without error
+ok explicit Fail + paramKind is listed as 'name  params: Kind'
+ok missing failurePolicy counts as Fail and is listed
+ok failurePolicy Ignore is not listed
+ok policy without paramKind is not listed
+ok exactly two policies listed
+ok printf command creates the 90-no-vap.yaml file
+ok file has the expected two lines of YAML
+ok yq reads the first list item as disable-admission-plugins=ValidatingAdmissionPolicy
+ok the list has exactly one entry
+ok tar command makes k3s-backup-<date>.tar.gz
+ok archive holds the db folder with state.db and the token
+ok grep -c counts two fatal lines
+ok grep -c prints 0 when there are no fatal lines
+ok Gatekeeper value defaultCreateVAPForTemplates parses as false
+ok Gatekeeper value defaultCreateVAPBindingForConstraints parses as false
+failures: 0
