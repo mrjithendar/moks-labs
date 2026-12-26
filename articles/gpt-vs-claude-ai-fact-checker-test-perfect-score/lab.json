@@ -1,0 +1,19 @@
+{
+  "id": "gpt-vs-claude-ai-fact-checker-test-perfect-score",
+  "title": "Verify the article's miss-rate script output, the rule of 3, and its cost and count arithmetic",
+  "articles": [
+    "gpt-vs-claude-ai-fact-checker-test-perfect-score"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
