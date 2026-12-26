@@ -1,8 +1,8 @@
 """Stops what must never reach this public repository or the lab desktop. Run it from the top: python3 checks/safety.py
 
 Everywhere: keys and tokens, email addresses, internet addresses of machines, private host names.
-In a folder with a lab.json: administrator commands, installs, and web addresses outside the test itself. One file may
-download: a programs.py that is the same as checks/programs.py, which names every file with its SHA-256.
+In a folder with a lab.json: administrator commands, installs, and web addresses outside the test itself. Only the shared
+files may download, as exact copies of the ones in checks/, which name every file with its SHA-256.
 It finds mistakes, not tricks: whoever merges a pull request still reads the test.
 """
 import ipaddress
@@ -27,7 +27,7 @@ EXAMPLE = re.compile(r"(?:^|\.)(?:example(?:\.(?:com|org|net))?|test|invalid|loc
 
 ADMIN = re.compile(r"(?:^|[\s\"'`;&|(\[])(sudo|doas|pkexec|setcap|chroot|unshare|nsenter|mount|mkfs(?:\.\w+)?|systemctl)(?=$|[\s\"'`;&|)\],])")
 INSTALL = re.compile(r"\b(?:pip3?|npm|pnpm|yarn|apt|apt-get|gem|cargo|go|brew|uv|pipx)[\"',\s]+(?:install|add|ci|get)\b|\b(?:npx|uvx)\b|\bgit[\"',\s]+clone\b")
-SHARED = Path(__file__).with_name("programs.py")
+SHARED = {name: Path(__file__).with_name(name) for name in ("programs.py", "cluster.py", "nodes.py", "steps.py")}
 WEB = re.compile(r"\bhttps?://([^\s/:\"'<>`)?#]+)", re.I)
 
 
@@ -57,8 +57,8 @@ def problems(path, text, in_test):
 
 
 def shared(path, text):
-    """The one downloader, unchanged. A copy with any other word in it is checked like the rest of the test."""
-    return path.name == SHARED.name and text == SHARED.read_text()
+    """A shared file, unchanged. A copy with any other word in it is checked like the rest of the test."""
+    return path.name in SHARED and text == SHARED[path.name].read_text()
 
 
 def lab(path, ids):

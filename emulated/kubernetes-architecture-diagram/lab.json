@@ -1,0 +1,10 @@
+{
+  "id": "kubernetes-architecture-diagram",
+  "title": "Which part of Kubernetes does what: a deleted pod, a stopped scheduler and a stopped controller manager, on an emulated Kubernetes",
+  "articles": ["kubernetes-architecture-diagram"],
+  "needs": ["kubectl", "openssl"],
+  "minutes": 2,
+  "timeout_minutes": 5,
+  "min_free_gb": 1,
+  "run": [["python3", "steps.py"]]
+}
