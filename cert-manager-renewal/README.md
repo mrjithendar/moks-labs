@@ -9,7 +9,8 @@ the dates, so a 90-day certificate is issued with an age of almost 60 days and c
 waits of 1 to 32 hours it moves the recorded time of the failure back to a few seconds before the wait ends, and measures
 when cert-manager asks again. The article's own certificate is signed by a CA issuer under the name it uses.
 
-`differs` marks a point where the run contradicts the article:
+The first runs contradicted the article in two places (`differs` in the report below). The article was corrected on December 26,
+2026, so these checks now hold for it:
 
 - A certificate as short as `renewBefore`, or shorter, isn't due at once. cert-manager ignores the value then and renews at
   two thirds. The loop is real for a certificate that lives only a little longer than `renewBefore`.
