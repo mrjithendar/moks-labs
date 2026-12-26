@@ -14,5 +14,8 @@ and that is set through the article's own `parametersRef`. A small server that r
 **Not** tested: a real cluster, load balancer or DNS; traffic between Services (the mesh route is only accepted); sidecars and
 ambient mode; Bookinfo; a gateway you deploy yourself; Cilium and Traefik.
 
-Run it with `python3 test.py`. It needs `kubectl`, `openssl`, `curl` and the programs that `checks/kubernetes.py` gets
-(Kubernetes v1.37.4, etcd v3.6.7, Istio 1.32.2, Gateway API v1.6.1), and takes about half a minute.
+Run it with `python3 test.py`. It needs `kubectl`, `openssl` and `curl`. It downloads Kubernetes v1.37.4, etcd v3.6.7, Istio 1.32.2
+and Gateway API v1.6.1 into a temporary folder (`programs.py`) and
+removes them at the end, so nothing stays installed.
+
+What it printed on December 26, 2026, on a GitHub machine in the lab desktop's own image: [the report](results/report-2026-12-26.txt).

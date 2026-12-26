@@ -1,0 +1,108 @@
+Downloaded for this run, each against a fixed SHA-256, and removed at its end: etcd, kube-apiserver, cert-manager-controller, cert-manager-webhook, cmctl, cert-manager.yaml.
+Kubernetes v1.37.4: an API server and its store on this machine, without nodes or containers.
+cert-manager v1.22.0: its controller and webhook as local programs.
+
+The renewal time
+ok      article  a 90-day certificate is due at day 60, 60, 75 and 67.5 for the table's four settings
+ok      article  a 60-minute one after 50 minutes with renewBefore: 10m, and after 45 with 25 percent
+ok      article  the issued lifetime counts, not the requested one
+        Lifetime, setting, and when the renewal is due after notBefore:
+        | 90 days  nothing set                          60 days
+        | 90 days  renewBefore: 720h                    60 days
+        | 90 days  renewBefore: 360h                    75 days
+        | 90 days  renewBeforePercentage: 25            67.5 days
+        | 1 h      renewBefore: 10m                     50 min
+        | 1 h      renewBeforePercentage: 25            45 min
+        | 30 days  duration: 2160h, but 30 days issued  20 days
+
+When the renewal time arrives
+ok      article  nothing happens before it: one request, and the certificate stays
+ok      article  at that time cert-manager makes a new CertificateRequest by itself
+        The renewal was due, and the new request was there:
+        | 04:01:51  and  04:01:51 (UTC)
+ok      article  until it is signed, Issuing is True and the Secret keeps the old certificate and key
+ok      open     Ready stays True in that time
+ok      open     the new key waits in a Secret of its own, which status.nextPrivateKeySecretName names
+ok      article  once signed, the same Secret holds a new certificate and, by default, a new key: the one that waited
+ok      article  notBefore and renewalTime move forward, and the revision goes up by one
+ok      article  with rotationPolicy: Never the certificate is new and the key stays
+ok      article  one old request at most is kept by default; revisionHistoryLimit: 3 keeps both
+ok      article  the spec of a CertificateRequest can't be changed
+
+The key
+ok      article  without a size, an RSA key has 2048 bits; the encoding is PKCS1
+ok      differs  without a size, an ECDSA key has 384 bits, NOT 256: cert-manager v1.22.0 changed its default
+        The keys in the Secrets:
+        | rsa      rsa private key, private-key: (2048 bit, 2 primes)
+        | ecdsa    ec private key, private-key: (384 bit)
+        | ed25519  private key, ed25519 private-key
+ok      article  Never with a key of the wrong kind: a warning, no new certificate, and the Secret stays
+        The warning:
+        | CannotRegenerateKey: User intervention required: existing private key in Secret "fixed-tls" does not match requirements on Certificate resource, mismatching fields: [spec.privateKey.algorithm], but cert-manager cannot create new private key as the Certificate's .spec.privateKey.rotationPolicy is set to 'Never'. To allow cert-manager to create a new private key you can set .spec.privateKey.rotationPolicy to 'Always' (this will result in the private key being regenerated every time a cert is renewed) 
+
+The article's certificate, and a forced renewal
+ok      article  the article's Certificate is accepted as it stands
+ok      article  it is issued for 90 days and due at day 60
+ok      article  the article's kubectl command prints the three times
+ok      article  cmctl renew makes a new CertificateRequest, although nothing was due
+        cmctl renew app-example-com -n default
+        | Manually triggered issuance of Certificate default/app-example-com
+ok      article  Ready is True again, and notBefore and renewalTime moved forward
+ok      article  certificate and key in the Secret are new
+ok      article  cmctl status certificate shows the times and the request
+ok      open     an issuer that isn't ACME makes no Order and no Challenge
+
+When issuing fails
+ok      article  a failed renewal doesn't touch the Secret, and status.lastFailureTime is set
+ok      open     Ready stays True after it: only lastFailureTime and Issuing tell
+ok      article  the wait is 1, 2, 4, 8, 16 and 32 hours after 1 to 6 failures, and stays at 32
+        From the recorded failure to the next request (this test moved the record back, to a few seconds before the wait ends):
+        | 1 failed: 1:00:00
+        | 2 failed: 2:00:01
+        | 3 failed: 4:00:01
+        | 4 failed: 8:00:01
+        | 5 failed: 16:00:01
+        | 6 failed: 1 day, 8:00:00
+        | 7 failed: 1 day, 8:00:00
+        | 9 failed: 1 day, 8:00:01
+ok      article  each further failure counts up, so the next wait is twice as long
+ok      open     cmctl renew doesn't wait: with 6 failures and 32 hours to go, it tries at once
+ok      article  a success clears lastFailureTime
+ok      open     and the number of failures
+
+renewBefore and a shorter certificate
+ok      differs  a certificate as short as renewBefore, or shorter, is NOT due at once: renewBefore is ignored and 1/3 applies
+        With renewBefore: 720h (30 days), the renewal is due after notBefore:
+        | 20 days issued: 13.33 days
+        | 30 days issued: 20 days
+ok      open     the loop is real when the certificate lives only a little longer than renewBefore
+        A certificate that lives 3 seconds longer than renewBefore:
+        | 4 requests in 9 s
+
+What cert-manager refuses
+ok      article  a duration under 1 hour, a renewBefore under 5 minutes, 0 and 100 percent, both fields together, no name
+ok      article  the limits themselves are accepted: 1 hour, 5 minutes, 1 and 99 percent
+ok      open     a renewBefore as long as the requested duration is refused too, so the trap needs an issuer that shortens
+        The answers:
+        | duration: 59m: spec.duration: Invalid value: 3540000000000: certificate duration must be greater than 1h0m0s
+        | renewBefore: 4m: spec.renewBefore: Invalid value: 240000000000: certificate renewBefore must be greater than 5m0s
+        | renewBeforePercentage: 0: Certificate.cert-manager.io "limit" is invalid: spec.renewBeforePercentage: Invalid value: 0: spec.renewBeforePercentage in body should be greater than or equal to 1
+        | renewBeforePercentage: 100: Certificate.cert-manager.io "limit" is invalid: spec.renewBeforePercentage: Invalid value: 100: spec.renewBeforePercentage in body should be less than or equal to 99
+        | both renewBefore fields: [spec.renewBefore: Invalid value: 2592000000000000: renewBefore and renewBeforePercentage are mutually exclusive and cannot both be set, spec.renewBeforePercentage: Invalid va
+        | no name at all: spec: Invalid value: "": at least one of commonName (from the commonName field or from a literalSubject), dnsNames, emailSANs, ipAddresses, otherNames, or uriSANs must be set
+        | renewBefore: 90 days of 90: spec.renewBefore: Invalid value: 7776000000000000: certificate duration 2160h0m0s must be greater than renewBefore 2160h0m0s
+
+Renewal windows
+ok      article  policy: Disabled leaves renewalTime empty, and a certificate past day 60 isn't renewed
+ok      article  a window moves the renewal into itself
+        A daily window at 07:00 UTC for an hour. Due without it, and with it:
+        | 2027-02-24 04:02  and  2027-02-24 07:00
+ok      article  never earlier than the calculated time: the next window is taken, not the last one before
+ok      article  if no window opens in time, it renews at the calculated time, day 60
+ok      open     but Ready is False from the first day, with the reason WindowError, although the certificate is good
+        What Ready says:
+        | WindowError: Could not calculate renewal time: cannot find a time with the given windows between 2026-10-27 04:02:22 +0000 UTC and 2027-01-25 04:02:22 +0000 UTC for: 2026-12-26 04:02:22 +0000 UTC
+ok      article  refused: a windowDuration such as "2 hours", no cron, no windowDuration, an unknown time zone
+
+Not tested: Let's Encrypt or any ACME issuer, so no Order, Challenge or rate limit; whether a web server or Istio loads the new Secret; an upgrade from a version before v1.18; the Helm value for the longest wait. The certificates were signed by this test and by a CA inside it, and hours were not waited for.
+Every check is as expected. In 2 of them the article says something else: look for "differs".

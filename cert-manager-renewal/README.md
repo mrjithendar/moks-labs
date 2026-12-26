@@ -18,5 +18,8 @@ when cert-manager asks again. The article's own certificate is signed by a CA is
 **Not** tested: Let's Encrypt or any ACME issuer (Order, Challenge, rate limits), whether a web server loads the new Secret,
 and an upgrade from a version before v1.18.
 
-Run it with `python3 test.py`, or name parts of it: `python3 test.py trap keys`. It needs `kubectl`, `openssl` and the programs
-that `checks/kubernetes.py` gets (Kubernetes v1.37.4, etcd v3.6.7, cert-manager v1.22.0, cmctl v2.7.0), and takes about a minute.
+Run it with `python3 test.py`, or name parts of it: `python3 test.py trap keys`. It needs `kubectl` and `openssl`. It downloads Kubernetes v1.37.4, etcd v3.6.7, cert-manager v1.22.0 and
+cmctl v2.7.0 into a temporary folder (`programs.py`) and
+removes them at the end, so nothing stays installed.
+
+What it printed on December 26, 2026, on a GitHub machine in the lab desktop's own image: [the report](results/report-2026-12-26.txt).

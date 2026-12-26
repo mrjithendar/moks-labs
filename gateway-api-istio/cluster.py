@@ -1,9 +1,11 @@
 """A small Kubernetes for one test: etcd and kube-apiserver, as two programs on 127.0.0.1. The same file is in every test that
-uses it, because a test sees only its own folder. There is no node, kubelet, scheduler or container: objects are stored,
+uses it, because a test sees only its own folder. The programs are downloaded for the run (programs.py) into a temporary
+folder, which is removed at the end with everything else in it. There is no node, kubelet, scheduler or container: objects are stored,
 checked and served, and nothing runs because of them. A controller that a test starts is one more local program."""
 import json
 import os
 import secrets
+import shutil
 import signal
 import socket
 import ssl
@@ -15,7 +17,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-TOOLS = Path("/var/lib/desktop/lab-kubernetes")  # put there by the lab desktop, and by checks/kubernetes.py elsewhere
+import programs
+
 failed = differs = 0
 
 
@@ -53,10 +56,28 @@ class Refused(Exception):
 
 
 class Cluster:
+    """With the names of the files that the test needs beside the API server, as programs.py lists them."""
+    def __init__(self, *needs):
+        self.needs = ("bin/etcd", "bin/kube-apiserver", *needs)
+
     def __enter__(self):
         self.home = Path(tempfile.mkdtemp())
+        self.tools = self.home / "tools"
         self.programs, self.token = [], secrets.token_hex(16)
-        self.env = {**os.environ, "PATH": f"{TOOLS / 'bin'}:{os.environ['PATH']}", "HOME": str(self.home), "KUBECONFIG": str(self.home / "kubeconfig")}
+        try:
+            self.tools.mkdir()
+            programs.get(self.tools, *self.needs)
+            print("Downloaded for this run, each against a fixed SHA-256, and removed at its end: " + ", ".join(Path(n).name for n in self.needs) + ".")
+            return self.begin()
+        except (OSError, ValueError) as error:
+            self.__exit__()
+            sys.exit(f"The test could not start: {error}")
+        except BaseException:
+            self.__exit__()
+            raise
+
+    def begin(self):
+        self.env = {**os.environ, "PATH": f"{self.tools / 'bin'}:{os.environ['PATH']}", "HOME": str(self.home), "KUBECONFIG": str(self.home / "kubeconfig")}
         store, peer, port = (free_port() for _ in range(3))
         (self.home / "tokens").write_text(f"{self.token},lab,lab,system:masters\n")
         self.command("openssl", "genrsa", "-out", str(self.home / "accounts.key"), "2048")
@@ -71,7 +92,6 @@ class Cluster:
             "apiVersion": "v1", "kind": "Config", "current-context": "lab", "contexts": [{"name": "lab", "context": {"cluster": "lab", "user": "lab"}}],
             "clusters": [{"name": "lab", "cluster": {"server": self.url, "certificate-authority": str(ca)}}], "users": [{"name": "lab", "user": {"token": self.token}}]}))
         if not until(self.ready, seconds=90):
-            self.__exit__()
             sys.exit("The API server does not start:\n" + "\n".join(self.log(n)[-1500:] for n in ("etcd", "kube-apiserver")))
         version = self("GET", "/version")["gitVersion"]
         print(f"Kubernetes {version}: an API server and its store on this machine, without nodes or containers.")
@@ -89,9 +109,9 @@ class Cluster:
             return False
 
     def start(self, name, *args, env=None, folder=None):
-        """Starts one of the programs in TOOLS. Its output goes to a log of its own."""
+        """Starts one of the downloaded programs. Its output goes to a log of its own."""
         with (self.home / f"{name}.log").open("w") as log:
-            p = subprocess.Popen([str(TOOLS / "bin" / name), *args], cwd=folder or self.home, env={**self.env, **(env or {})}, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            p = subprocess.Popen([str(self.tools / "bin" / name), *args], cwd=folder or self.home, env={**self.env, **(env or {})}, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         self.programs.append(p)
         return p
 
@@ -100,7 +120,6 @@ class Cluster:
         for p in self.programs:
             if p.poll() is not None:
                 name = Path(p.args[0]).name
-                self.__exit__()
                 sys.exit(f"{name} stopped:\n{self.log(name)[-1500:]}")
 
     def log(self, name):
@@ -134,9 +153,9 @@ class Cluster:
         return out
 
     def install(self, *names):
-        """The CRDs in TOOLS/crds, and the wait until the API server serves them."""
+        """The downloaded CRDs, and the wait until the API server serves them."""
         for name in names:
-            code, out = self.command("kubectl", "apply", "--server-side", "-f", str(TOOLS / "crds" / name))
+            code, out = self.command("kubectl", "apply", "--server-side", "-f", str(self.tools / "crds" / name))
             if code:
                 sys.exit(f"{name}: {out[-1500:]}")
         self.command("kubectl", "wait", "--for=condition=Established", "crd", "--all", "--timeout=60s")
@@ -148,6 +167,8 @@ class Cluster:
             except ProcessLookupError:
                 pass
             p.wait()
+        self.programs = []
+        shutil.rmtree(self.home, ignore_errors=True)
 
 
 def finish(*untested):

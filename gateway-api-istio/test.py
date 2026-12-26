@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 
-from cluster import TOOLS, Cluster, Refused, check, finish, free_port, show, until
+from cluster import Cluster, Refused, check, finish, free_port, show, until
 
 GATEWAYS = "/apis/gateway.networking.k8s.io/v1"
 EDGE = "/namespaces/istio-ingress"
@@ -325,8 +325,8 @@ def run_gateway(k):
     (folder / "etc/istio/pod/labels").write_text("".join(f'{n}="{v}"\n' for n, v in pod["metadata"]["labels"].items()))
     (folder / "root.pem").write_text(until(lambda: found(k, f"/api/v1{EDGE}/configmaps/istio-ca-root-cert"))["data"]["root-cert.pem"])
     env = environment(pod, address)
-    env["PROXY_CONFIG"] = json.dumps(json.loads(env["PROXY_CONFIG"]) | {"discoveryAddress": f"localhost:{k.xds}", "binaryPath": str(TOOLS / "bin/envoy"), "configPath": "./etc/istio/proxy",
-                                                                       "proxyBootstrapTemplatePath": str(TOOLS / "istio/envoy_bootstrap_tmpl.json"), "concurrency": 1, "proxyAdminPort": free_port(), "statusPort": free_port()})
+    env["PROXY_CONFIG"] = json.dumps(json.loads(env["PROXY_CONFIG"]) | {"discoveryAddress": f"localhost:{k.xds}", "binaryPath": str(k.tools / "bin/envoy"), "configPath": "./etc/istio/proxy",
+                                                                       "proxyBootstrapTemplatePath": str(k.tools / "istio/envoy_bootstrap_tmpl.json"), "concurrency": 1, "proxyAdminPort": free_port(), "statusPort": free_port()})
     env |= {"ENVOY_STATUS_PORT": str(free_port()), "ENVOY_PROMETHEUS_PORT": str(free_port()), "CA_ADDR": f"localhost:{k.xds}", "XDS_ROOT_CA": str(folder / "root.pem"), "CA_ROOT_CA": str(folder / "root.pem")}
     args = [a.replace("$(POD_NAMESPACE)", "istio-ingress") for a in pod["spec"]["containers"][0]["args"]]
 
@@ -368,7 +368,7 @@ def traffic(k):
     check("article", "with the second file /headers answers 200, and both paths arrive with my-added-header", seen == ["added-value"] * 2, seen)
 
 
-with Cluster() as k:
+with Cluster("bin/istioctl", "bin/pilot-discovery", "bin/pilot-agent", "bin/envoy", "istio/envoy_bootstrap_tmpl.json", "crds/gateway-api.yaml") as k:
     for part in (crds, start_istio, objects, own_settings, traffic):
         part(k)
     k.running()

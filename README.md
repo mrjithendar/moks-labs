@@ -34,8 +34,10 @@ A new or changed test comes as a pull request. `checks/safety.py` looks for keys
 installs and downloads. Every test of ten minutes or less also runs on a throwaway GitHub machine, if that has the tools.
 Merging is the approval to run it on the desktop, so read the test first.
 
-A test of a Kubernetes controller doesn't need a cluster: `checks/kubernetes.py` gets an API server, its store and the
-controllers as single programs, and a test's `cluster.py` starts them on 127.0.0.1. There is no node, so no container runs.
+A test of a Kubernetes controller needs neither a cluster nor an install. Its `programs.py` downloads an API server, its store
+and the controllers as single programs, each against a fixed SHA-256, and its `cluster.py` starts them on 127.0.0.1. All of it
+is in a temporary folder that is removed when the test ends. There is no node, so no container runs. This is the only download
+that `checks/safety.py` allows: the file must be the same as [checks/programs.py](checks/programs.py).
 
 The tests in `articles/` are different. Each one is written for a new article and merged once every check has passed, so it
 runs in a closed box ([checks/box.py](checks/box.py)), here and on the desktop: no network, no sockets, no files but its own.
