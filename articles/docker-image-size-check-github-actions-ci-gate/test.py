@@ -67,10 +67,11 @@ sp = os.path.join(T, 'image-size.sh')
 open(sp, 'w').write(SCRIPT)
 os.chmod(sp, 0o755)
 
-# expected compressed size: gzip of the stream read from stdin (as in the article's pipe),
-# not of a named file, because gzip stores the file name in its header
+# expected compressed size: the stream read from stdin (as in the article's pipe), not a named file, because gzip
+# stores the file name in its header; and with the compressor that the article's script picks, because pigz packs the
+# same bytes a little differently (35 bytes here, on GitHub's machines, which have it)
 with open(data, 'rb') as fh:
-    ref_c = len(subprocess.run(['gzip', '-c'], stdin=fh, capture_output=True).stdout)
+    ref_c = len(subprocess.run([shutil.which('pigz') or 'gzip', '-c'], stdin=fh, capture_output=True).stdout)
 
 def run(bu, bc, size, extra=None, shell='bash'):
     bp = os.path.join(T, 'b.json')
