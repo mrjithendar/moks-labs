@@ -1,12 +1,12 @@
 # Trivy vs Grype article: compare.py counts, version normalising and output format
 
-**Passed** in run 1.
+**Passed** in run 2.
 
 | | |
 | --- | --- |
 | Article | [Trivy vs Grype: a container scanner comparison you can repeat](https://jithendar.com/blog/trivy-vs-grype) |
 | Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/bdd02b0015a8/articles/trivy-vs-grype) |
-| Finished | 2026-12-26 14:19:26 UTC |
+| Finished | 2026-12-26 14:36:46 UTC |
 | Ran on | Ubuntu 24.04 |
 | Took | 1.0 s |
 | Tools | python3 3.12.3 |

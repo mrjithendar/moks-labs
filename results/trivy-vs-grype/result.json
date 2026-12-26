@@ -1,10 +1,10 @@
 {
   "article": "https://jithendar.com/blog/trivy-vs-grype",
   "test": "trivy-vs-grype",
-  "run": 1,
+  "run": 2,
   "passed": true,
   "checks": 0,
-  "finishedAt": "2026-12-26T14:19:26.000Z",
+  "finishedAt": "2026-12-26T14:36:46.000Z",
   "milliseconds": 1000,
   "system": "Ubuntu 24.04",
   "tools": {
