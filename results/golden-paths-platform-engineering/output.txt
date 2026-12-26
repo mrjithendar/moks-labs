@@ -1,0 +1,8 @@
+v4.3.2+g8346aaa
+ok: every listed group name (and all) is accepted by the helper
+ok: a valid group (api) renders its object
+ok: a typo in resourceGroup makes the render fail
+ok: the error message names the typo and points at docs/ARGOCD_APP_SPLIT.md
+ok: a wrong-case name (API) is also refused
+ok: without the fail, a typo renders zero objects and no error
+failures: 0

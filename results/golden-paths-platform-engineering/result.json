@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/golden-paths-platform-engineering",
+  "test": "golden-paths-platform-engineering",
+  "run": 1,
+  "passed": true,
+  "checks": 0,
+  "finishedAt": "2026-12-26T06:37:40.000Z",
+  "milliseconds": 4000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/833a1f544bf7/articles/golden-paths-platform-engineering",
+  "command": "python3 test.py"
+}
