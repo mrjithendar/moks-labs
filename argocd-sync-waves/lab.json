@@ -1,0 +1,10 @@
+{
+  "id": "argocd-sync-waves",
+  "title": "Argo CD sync waves and hooks: the order, and what is live after each failure, on an emulated Kubernetes",
+  "articles": ["argocd-sync-waves"],
+  "needs": ["kubectl", "git", "openssl"],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 2,
+  "run": [["python3", "test.py"]]
+}

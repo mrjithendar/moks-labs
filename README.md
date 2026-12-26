@@ -23,6 +23,7 @@ every number can be recomputed from the raw files beside it. Until a lab has run
 | [AI on two shared vCPUs](cpu-ai-inference/) | How fast are bge-m3 and four small language models without a GPU? |
 | [cert-manager renewal](cert-manager-renewal/) | When is a certificate renewed, with which key, and how long does cert-manager wait after a failure? |
 | [Gateway API with Istio](gateway-api-istio/) | What does Istio make of a Gateway and its routes, and which requests get through? |
+| [Argo CD sync waves](argocd-sync-waves/) | In which order does a sync run, and what is live after each step that fails? |
 
 ## Code from the articles
 
@@ -44,8 +45,22 @@ and the controllers as single programs, each against a fixed SHA-256, and its `c
 is in a temporary folder that is removed when the test ends. There is no node, so no container runs. This is the only download
 that `checks/safety.py` allows: the file must be the same as [checks/programs.py](checks/programs.py).
 
+### Tests on an emulated Kubernetes
+
+A test that needs nodes and pods adds [checks/nodes.py](checks/nodes.py): the real controller manager and scheduler, and
+[KWOK](https://kwok.sigs.k8s.io/), which plays the nodes. The scheduler places pods, controllers replace them, rollouts and
+drains go their way, and with its second class Argo CD syncs from a Git repository in the same folder. **Nothing runs inside
+a pod.** An emulated pod gets ready, never gets ready or fails, as the test's `lab.example.com/outcome` annotation says. So such a
+test can't show a crash, a memory limit, DNS, a network policy or anything else that a kubelet, a network or a container
+does, and its title says that it ran on an emulated Kubernetes.
+
 The tests in `articles/` are different. Each one is written for a new article and merged once every check has passed, so it
 runs in a closed box ([checks/box.py](checks/box.py)), here and on the desktop: no network, no sockets, no files but its own.
 Its pull request may change nothing but its own folder. `bash checks/trial.sh FOLDER` runs one the same way.
+
+The tests in `emulated/` are written for new articles too. The box lets no program reach the cluster, not even on 127.0.0.1, so
+they hold no program: only manifests and `steps.json`, a list of `kubectl` commands with what the article says about each.
+[checks/steps.py](checks/steps.py) runs them on the emulated Kubernetes and refuses every other command, flag, file and
+address, and every object that would make the API server call out.
 
 Licensed under the [MIT License](LICENSE).

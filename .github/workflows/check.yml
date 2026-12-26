@@ -116,6 +116,7 @@ jobs:
         run: |
           case "$FOLDER" in
             articles/*) bash checks/trial.sh "$FOLDER" ;;
+            emulated/*) sudo python3 -I checks/tools.py "$FOLDER" && python3 checks/commands.py "$FOLDER" ;; # no code of its own, so no box
             *) python3 checks/commands.py "$FOLDER" ;;
           esac
   # One name for all of the above, so that a rule for merging into main needs no change when a test is added.
