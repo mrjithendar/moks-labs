@@ -1,0 +1,20 @@
+{
+  "id": "vendor-neutral-ai-coding-harness-how-to-choose-one",
+  "title": "Skill frontmatter checker from the vendor-neutral harness article",
+  "articles": [
+    "vendor-neutral-ai-coding-harness-how-to-choose-one"
+  ],
+  "needs": [
+    "python3",
+    "bash"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
