@@ -1,11 +1,11 @@
 {
-  "article": "https://jithendar.com/blog/python-vs-go-vs-typescript",
+  "article": "https://jithendar.com/blog/typescript-advantages-over-python-and-go",
   "test": "language-workload",
-  "run": 6,
+  "run": 5,
   "passed": true,
   "checks": 0,
-  "finishedAt": "2026-12-26T02:24:14.000Z",
-  "milliseconds": 60000,
+  "finishedAt": "2026-12-26T02:23:11.000Z",
+  "milliseconds": 51000,
   "system": "Ubuntu 24.04",
   "tools": {
     "python3": "3.12.3"
