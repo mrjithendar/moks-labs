@@ -48,10 +48,11 @@ def objs(text):
 
 
 print(run(['kubectl', 'version', '--client'])[1].strip())
-print(run(['promtool', '--version'])[1].splitlines()[0] if run(['promtool', '--version'])[1] else 'promtool: no version')
+rcv, outv, _ = run(['promtool', '--version'])
+print(outv.splitlines()[0] if outv else 'promtool: no version')
 print('python', sys.version.split()[0])
 
-# ---------- node label and GPU column commands (run with --local: no cluster here) ----------
+# ---------- node label and GPU path (run with --local: no cluster here) ----------
 nodes = w('nodes.yaml', '''apiVersion: v1
 kind: Node
 metadata:
@@ -80,17 +81,19 @@ except Exception as e:
     check('kubectl label ... accelerator=example-gpu-x100 sets that label on the node', False,
           'rc=%s err=%s exc=%r' % (rc, err.strip()[:300], e))
 
-cols = 'NAME:.metadata.name,GPU:.status.allocatable.nvidia\\.com/gpu'
-rc, out, err = run(['kubectl', 'label', '--local', '-f', nodes, 'accelerator=example-gpu-x100', '-o', 'custom-columns=' + cols])
+# Changed to run here: custom-columns needs 'kubectl get' and a cluster. The jsonpath printer is used
+# instead, with the same escaped-dot path as the article's column (.status.allocatable.nvidia\.com/gpu).
+JP = r'{.metadata.name} {.status.allocatable.nvidia\.com/gpu}{"\n"}'
+rc, out, err = run(['kubectl', 'label', '--local', '-f', nodes, 'accelerator=example-gpu-x100', '-o', 'jsonpath=' + JP])
 rows = {}
 for line in out.splitlines():
     t = line.split()
-    if len(t) >= 2 and t[0] in ('node1', 'node2'):
-        rows[t[0]] = t[1]
-check('custom-columns with the escaped dot shows nvidia.com/gpu allocatable (4) for a GPU node',
+    if t and t[0] in ('node1', 'node2'):
+        rows[t[0]] = t[1] if len(t) > 1 else ''
+check('the escaped-dot path .status.allocatable.nvidia\\.com/gpu gives the allocatable GPU count (4) for a GPU node',
       rows.get('node1') == '4', 'rc=%s out=%r err=%r' % (rc, out[:300], err.strip()[:200]))
-check('a node that does not report the resource shows no value (<none>)',
-      rows.get('node2') == '<none>', 'rows=%r' % rows)
+check('a node that does not report the resource gives no value for that path',
+      rows.get('node2') == '', 'rows=%r' % rows)
 
 # ---------- the deployment manifest, rendered like envsubst ----------
 MANIFEST = '''# vllm-deployment.yaml

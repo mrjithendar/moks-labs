@@ -1,6 +1,6 @@
 {
   "id": "serving-models-with-vllm-a-practical-guide-1abf",
-  "title": "vLLM on Kubernetes: manifest consistency, node label and column commands, and PromQL queries",
+  "title": "vLLM on Kubernetes: manifest consistency, node label, escaped GPU path and PromQL queries",
   "articles": [
     "serving-models-with-vllm-a-practical-guide-1abf"
   ],
