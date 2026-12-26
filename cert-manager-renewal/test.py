@@ -303,7 +303,7 @@ def keys(lab):
         _, text = lab.k.command("openssl", "pkey", "-noout", "-text", given=pem)
         found[name] = f"{pem.splitlines()[0].strip('-').replace('BEGIN ', '').lower()}, {text.splitlines()[0].rstrip(':').lower()}"
     check("article", "without a size, an RSA key has 2048 bits; the encoding is PKCS1", "rsa private key" in found["rsa"] and "2048 bit" in found["rsa"], found)
-    check("differs", "without a size, an ECDSA key has 384 bits, NOT 256: cert-manager v1.22.0 changed its default", "384 bit" in found["ecdsa"], found)
+    check("article", "without a size, an ECDSA key has 384 bits", "384 bit" in found["ecdsa"], found)
     show("The keys in the Secrets:", *(f"{n:<8} {t}" for n, t in found.items()))
     lab.ready("fixed")
     before = lab.secret("fixed")
@@ -394,9 +394,9 @@ def trap(lab):
     until(lambda: len(lab.ca.requests("just-longer")) >= 4, seconds=40)
     took, loop = time.monotonic() - started, len(lab.ca.requests("just-longer"))
     calm = {n: len(lab.ca.requests(n)) for n in due}
-    check("differs", "a certificate as short as renewBefore, or shorter, is NOT due at once: renewBefore is ignored and 1/3 applies", due == {"shorter": 20 * DAY * 2 / 3, "equal": 20 * DAY} and set(calm.values()) == {1}, (due, calm))
+    check("article", "for a certificate as short as renewBefore, or shorter, renewBefore is ignored and it renews at two thirds", due == {"shorter": 20 * DAY * 2 / 3, "equal": 20 * DAY} and set(calm.values()) == {1}, (due, calm))
     show("With renewBefore: 720h (30 days), the renewal is due after notBefore:", f"20 days issued: {short(due['shorter'])}", f"30 days issued: {short(due['equal'])}")
-    check("open", "the loop is real when the certificate lives only a little longer than renewBefore", loop >= 4, loop)
+    check("article", "a certificate that lives only a little longer than renewBefore is renewed in a loop", loop >= 4, loop)
     show("A certificate that lives 3 seconds longer than renewBefore:", f"{loop} requests in {took:.0f} s")
     lab.k("DELETE", f"{HERE}/certificates/just-longer")
 
@@ -416,7 +416,7 @@ def limits(lab):
     check("article", "a duration under 1 hour, a renewBefore under 5 minutes, 0 and 100 percent, both fields together, no name", "accepted" not in list(answers.values())[:6], answers)
     check("article", "the limits themselves are accepted: 1 hour, 5 minutes, 1 and 99 percent",
           [said(duration="1h", renewBefore="5m"), said(renewBeforePercentage=1), said(renewBeforePercentage=99)] == ["accepted"] * 3)
-    check("open", "a renewBefore as long as the requested duration is refused too, so the trap needs an issuer that shortens", answers["renewBefore: 90 days of 90"] != "accepted", answers)
+    check("article", "a renewBefore as long as the requested duration is refused, so the trap needs an issuer that shortens", answers["renewBefore: 90 days of 90"] != "accepted", answers)
     show("The answers:", *(f"{n}: {a}"[:200] for n, a in answers.items()))
 
 
