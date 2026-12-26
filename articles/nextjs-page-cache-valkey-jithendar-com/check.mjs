@@ -124,28 +124,33 @@ const sv = await stale(V, "/s2");
 check(sv.after && sv.after.value.html === "old-render", "with the pending line left out of hit(), the old page comes back as a cache hit after the edit", JSON.stringify(sv.after && sv.after.value));
 
 // build id
-await A.set("/bk", { html: "build1" }, { cacheControl: { revalidate: 300 } });
+// A fresh server E first reads the current number from Valkey (a get does that). The earlier
+// clears were made by other servers, so A's own number may be behind; a page stored by a
+// server with an old number would correctly not match, which is not what this check is about.
+const E = await load("handler.mjs", "e");
+await E.get("/sync");
+await E.set("/bk", { html: "build1" }, { cacheControl: { revalidate: 300 } });
 await sleep(20);
 writeFileSync(buildFile, "b2\n");
 const D = await load("handler.mjs", "d");
 check((await D.get("/bk")) === null, "a new build id does not see pages of the old build");
 writeFileSync(buildFile, "b1\n");
 const d2 = await D.get("/bk");
-check(d2 && d2.value.html === "build1", "the same build id finds the page again");
+check(d2 && d2.value.html === "build1", "the same build id finds the page again", JSON.stringify(d2 && d2.value));
 
-// Valkey down
-await A.set("/d1", { html: "d1" }, { cacheControl: { revalidate: 300 } });
+// Valkey down (server E, whose number is in step with Valkey)
+await E.set("/d1", { html: "d1" }, { cacheControl: { revalidate: 300 } });
 await sleep(20);
 F.down = true;
-const dd1 = await A.get("/d1");
+const dd1 = await E.get("/d1");
 check(dd1 && dd1.value.html === "d1", "Valkey down: a cached page is a hit from memory");
-check((await A.get("/d2")) === null, "Valkey down: a new page is a miss (no error)");
-await A.set("/d2", { html: "d2" }, { cacheControl: { revalidate: 300 } });
+check((await E.get("/d2")) === null, "Valkey down: a new page is a miss (no error)");
+await E.set("/d2", { html: "d2" }, { cacheControl: { revalidate: 300 } });
 await sleep(20);
-const dd2 = await A.get("/d2");
+const dd2 = await E.get("/d2");
 check(dd2 && dd2.value.html === "d2", "Valkey down: after rendering, the new page is a hit from memory");
-await A.revalidateTag();
-check((await A.get("/d1")) === null, "Valkey down: revalidateTag still clears this server's memory");
+await E.revalidateTag();
+check((await E.get("/d1")) === null, "Valkey down: revalidateTag still clears this server's memory");
 F.down = false;
 
 // ---- warm.mjs ----
