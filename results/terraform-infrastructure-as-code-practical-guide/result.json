@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/terraform-infrastructure-as-code-practical-guide",
+  "test": "terraform-infrastructure-as-code-practical-guide",
+  "run": 1,
+  "passed": true,
+  "checks": 23,
+  "finishedAt": "2026-12-26T07:21:55.000Z",
+  "milliseconds": 3000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/d16dd7314307/articles/terraform-infrastructure-as-code-practical-guide",
+  "command": "python3 test.py"
+}
