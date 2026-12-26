@@ -21,6 +21,8 @@ every number can be recomputed from the raw files beside it. Until a lab has run
 | [EKS upgrade steps](eks-upgrade-steps/) | What does each upgrade and rollback command do, on AWS's own emulator? |
 | [VPC Lattice canary](vpc-lattice-canary/) | Where do a header rule, a weight of 0 and a refused update send requests, on AWS's own emulator? |
 | [AI on two shared vCPUs](cpu-ai-inference/) | How fast are bge-m3 and four small language models without a GPU? |
+| [cert-manager renewal](cert-manager-renewal/) | When is a certificate renewed, with which key, and how long does cert-manager wait after a failure? |
+| [Gateway API with Istio](gateway-api-istio/) | What does Istio make of a Gateway and its routes, and which requests get through? |
 
 ## Tests that run by themselves
 
@@ -31,6 +33,9 @@ access to anything else, and hands the output to the article's page.
 A new or changed test comes as a pull request. `checks/safety.py` looks for keys, addresses, administrator commands,
 installs and downloads. Every test of ten minutes or less also runs on a throwaway GitHub machine, if that has the tools.
 Merging is the approval to run it on the desktop, so read the test first.
+
+A test of a Kubernetes controller doesn't need a cluster: `checks/kubernetes.py` gets an API server, its store and the
+controllers as single programs, and a test's `cluster.py` starts them on 127.0.0.1. There is no node, so no container runs.
 
 The tests in `articles/` are different. Each one is written for a new article and merged once every check has passed, so it
 runs in a closed box ([checks/box.py](checks/box.py)), here and on the desktop: no network, no sockets, no files but its own.

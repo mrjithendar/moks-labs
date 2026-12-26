@@ -13,6 +13,7 @@ from pathlib import Path
 LONGEST = 10  # minutes
 NEW = "articles"  # tests written for new articles: checks/trial.sh gets their tools and runs them in the closed box
 FETCHED = {"terraform", "aws-emulator"}  # the workflow gets them, against a published checksum or signature
+KUBERNETES = "/var/lib/desktop/lab-kubernetes/"  # and everything in here, with checks/kubernetes.py
 
 
 def here(lab, new):
@@ -21,7 +22,7 @@ def here(lab, new):
         return None
     if lab["timeout_minutes"] > LONGEST:
         return f"may take {lab['timeout_minutes']} minutes"
-    missing = [n for n in lab["needs"] if n not in FETCHED and not (glob.glob(n) if n.startswith("/") else shutil.which(n))]
+    missing = [n for n in lab["needs"] if n not in FETCHED and not n.startswith(KUBERNETES) and not (glob.glob(n) if n.startswith("/") else shutil.which(n))]
     return f"needs {', '.join(missing)}" if missing else None
 
 
