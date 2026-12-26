@@ -1,8 +1,9 @@
 GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
 3.12.3
 gzip 1.12
+compressor: gzip
 ok     uncompressed size is taken from docker image inspect .Size
-ok     compressed size is the byte count of docker save piped through gzip
+ok     compressed size is the byte count of docker save piped through pigz or gzip
 ok     seo-agent limit unpacked is 2,278,774,724 bytes
 ok     seo-agent limit compressed is 553,078,685 bytes
 ok     baseline unpacked is 1,889.7 MiB

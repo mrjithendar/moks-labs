@@ -1,15 +1,15 @@
 {
   "article": "https://jithendar.com/blog/docker-image-size-check-github-actions-ci-gate",
   "test": "docker-image-size-check-github-actions-ci-gate",
-  "run": 1,
+  "run": 2,
   "passed": true,
   "checks": 24,
-  "finishedAt": "2026-12-26T07:32:53.000Z",
-  "milliseconds": 1000,
+  "finishedAt": "2026-12-26T09:33:00.000Z",
+  "milliseconds": 3000,
   "system": "Ubuntu 24.04",
   "tools": {
     "python3": "3.12.3"
   },
-  "code": "https://github.com/mrjithendar/moks-labs/tree/481036863620/articles/docker-image-size-check-github-actions-ci-gate",
+  "code": "https://github.com/mrjithendar/moks-labs/tree/0dfaabfa110b/articles/docker-image-size-check-github-actions-ci-gate",
   "command": "python3 test.py"
 }
