@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/keeping-secrets-out-of-terraform-state",
+  "test": "terraform-state-secrets",
+  "run": 2,
+  "passed": true,
+  "checks": 8,
+  "finishedAt": "2026-12-24T06:47:49.000Z",
+  "milliseconds": 3000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/54dcb71cb1b8/terraform-state-secrets",
+  "command": "python3 test.py"
+}
