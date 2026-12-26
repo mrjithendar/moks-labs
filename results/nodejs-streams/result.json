@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/nodejs-streams-pipeline-backpressure-web-streams",
+  "test": "nodejs-streams",
+  "run": 6,
+  "passed": true,
+  "checks": 8,
+  "finishedAt": "2026-12-25T17:22:13.000Z",
+  "milliseconds": 75000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/e714ed29d070/nodejs-streams",
+  "command": "node test.mjs"
+}
