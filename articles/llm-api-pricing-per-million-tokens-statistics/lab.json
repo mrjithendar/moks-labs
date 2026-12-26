@@ -1,0 +1,19 @@
+{
+  "id": "llm-api-pricing-per-million-tokens-statistics",
+  "title": "LLM API pricing article: table arithmetic and key statistics are consistent",
+  "articles": [
+    "llm-api-pricing-per-million-tokens-statistics"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
