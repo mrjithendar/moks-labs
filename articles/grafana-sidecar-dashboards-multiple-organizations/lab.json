@@ -1,0 +1,22 @@
+{
+  "id": "grafana-sidecar-dashboards-multiple-organizations",
+  "title": "Grafana sidecar multi-org dashboards: annotation, ConfigMap, values, prune and merge behaviour",
+  "articles": [
+    "grafana-sidecar-dashboards-multiple-organizations"
+  ],
+  "needs": [
+    "python3",
+    "helm",
+    "terraform",
+    "bash"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
