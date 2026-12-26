@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/shell-scripting-vs-python",
+  "test": "shell-vs-python",
+  "run": 2,
+  "passed": true,
+  "checks": 93,
+  "finishedAt": "2026-12-26T02:03:06.000Z",
+  "milliseconds": 15000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/ed4785203aab/shell-vs-python",
+  "command": "python3 test.py"
+}
