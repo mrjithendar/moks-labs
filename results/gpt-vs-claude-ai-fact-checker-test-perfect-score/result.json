@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/gpt-vs-claude-ai-fact-checker-test-perfect-score",
+  "test": "gpt-vs-claude-ai-fact-checker-test-perfect-score",
+  "run": 1,
+  "passed": true,
+  "checks": 21,
+  "finishedAt": "2026-12-26T07:32:47.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/481036863620/articles/gpt-vs-claude-ai-fact-checker-test-perfect-score",
+  "command": "python3 test.py"
+}
