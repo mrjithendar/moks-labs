@@ -1,0 +1,21 @@
+{
+  "id": "llmops-mlops-a-practical-guide-for-ml-platform-eng-c1339fa",
+  "title": "LLM service metrics: PromQL queries, scrape job, and fallback counting logic",
+  "articles": [
+    "llmops-mlops-a-practical-guide-for-ml-platform-engineers-tq8j"
+  ],
+  "needs": [
+    "python3",
+    "promtool",
+    "yq"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
