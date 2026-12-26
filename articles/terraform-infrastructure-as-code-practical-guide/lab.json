@@ -1,0 +1,20 @@
+{
+  "id": "terraform-infrastructure-as-code-practical-guide",
+  "title": "Terraform plan/apply loop, state, validation and version constraints with terraform_data",
+  "articles": [
+    "terraform-infrastructure-as-code-practical-guide"
+  ],
+  "needs": [
+    "python3",
+    "terraform"
+  ],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
