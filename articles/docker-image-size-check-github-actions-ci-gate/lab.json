@@ -1,0 +1,22 @@
+{
+  "id": "docker-image-size-check-github-actions-ci-gate",
+  "title": "Docker image size gate: +15% comparison logic, exit codes and quoted numbers",
+  "articles": [
+    "docker-image-size-check-github-actions-ci-gate"
+  ],
+  "needs": [
+    "python3",
+    "bash",
+    "dash",
+    "gzip"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
