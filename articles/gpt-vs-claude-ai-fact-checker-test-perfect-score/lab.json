@@ -1,6 +1,6 @@
 {
   "id": "gpt-vs-claude-ai-fact-checker-test-perfect-score",
-  "title": "Perfect-score miss-rate script, rule of three and arithmetic claims from the AI fact-checker article",
+  "title": "Verify the article's miss-rate script output, the rule of 3, and its cost and count arithmetic",
   "articles": [
     "gpt-vs-claude-ai-fact-checker-test-perfect-score"
   ],
