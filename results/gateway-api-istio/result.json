@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/gateway-api-and-istio-how-they-fit-together-on-kubernetes",
+  "test": "gateway-api-istio",
+  "run": 2,
+  "passed": true,
+  "checks": 30,
+  "finishedAt": "2026-12-26T04:29:48.000Z",
+  "milliseconds": 45000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/0c2e8758656d/gateway-api-istio",
+  "command": "python3 test.py"
+}
