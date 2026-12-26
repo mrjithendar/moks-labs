@@ -108,6 +108,10 @@ jobs:
           gpg -q --batch --import key.asc
           gpg --batch --status-fd 1 --verify "$deb.sig" "$deb" 2> /dev/null | grep -qE "^\[GNUPG:\] VALIDSIG .* $FINGERPRINT\$"
           sudo dpkg -i "$deb"
+      - name: Get the small Kubernetes, if the test needs it, each file against its SHA-256
+        run: |
+          jq -e '.needs | any(startswith("/var/lib/desktop/lab-kubernetes/"))' "$FOLDER/lab.json" > /dev/null || exit 0
+          sudo python3 -I checks/kubernetes.py
       - name: Run the commands of lab.json
         run: |
           case "$FOLDER" in
