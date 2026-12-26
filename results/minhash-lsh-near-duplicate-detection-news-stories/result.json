@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/minhash-lsh-near-duplicate-detection-news-stories",
+  "test": "minhash-lsh-near-duplicate-detection-news-stories",
+  "run": 1,
+  "passed": true,
+  "checks": 11,
+  "finishedAt": "2026-12-25T19:25:38.000Z",
+  "milliseconds": 2000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/ed4785203aab/articles/minhash-lsh-near-duplicate-detection-news-stories",
+  "command": "python3 test.py"
+}
