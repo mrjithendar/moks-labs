@@ -67,10 +67,13 @@ sp = os.path.join(T, 'image-size.sh')
 open(sp, 'w').write(SCRIPT)
 os.chmod(sp, 0o755)
 
-# expected compressed size: gzip of the stream read from stdin (as in the article's pipe),
-# not of a named file, because gzip stores the file name in its header
+# expected compressed size: the stream read from stdin (as in the article's pipe), not a
+# named file, because gzip stores the file name in its header. The script uses pigz where
+# it is installed, and the two don't give the same number of bytes, so this does too.
+compressor = 'pigz' if shutil.which('pigz') else 'gzip'
+print('compressor:', compressor)
 with open(data, 'rb') as fh:
-    ref_c = len(subprocess.run(['gzip', '-c'], stdin=fh, capture_output=True).stdout)
+    ref_c = len(subprocess.run([compressor, '-c'], stdin=fh, capture_output=True).stdout)
 
 def run(bu, bc, size, extra=None, shell='bash'):
     bp = os.path.join(T, 'b.json')
@@ -89,7 +92,7 @@ def cell(out, kind):
 r = run(1, 1, 12345)
 u = cell(r.stdout, 'uncompressed'); c = cell(r.stdout, 'compressed')
 check(u is not None and u[1] == '12345', 'uncompressed size is taken from docker image inspect .Size', r.stdout + r.stderr)
-check(c is not None and int(c[1]) == ref_c, 'compressed size is the byte count of docker save piped through gzip', (c, ref_c))
+check(c is not None and int(c[1]) == ref_c, 'compressed size is the byte count of docker save piped through pigz or gzip', (c, ref_c))
 
 # --- article's numbers ---
 bu, bc = 1981543239, 480937987
