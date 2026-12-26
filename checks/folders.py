@@ -3,9 +3,13 @@
 Every folder with a lab.json counts, so a new test needs no change to the workflow. One that may take longer than ten
 minutes, or that needs a tool the machine doesn't have, runs on the lab desktop only. Those are named on standard error,
 so that a missing run is never mistaken for a passed one. A test in articles/ always runs here first.
+
+With HEAD_REF=test/<id> in the environment, only articles/<id>/ is listed: checks/new_tests.py lets such a pull request
+change nothing else, and a test that is broken on main must not hold up the tests for other articles.
 """
 import glob
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -27,7 +31,11 @@ def here(lab, new):
 
 def main():
     run = []
+    ref = os.environ.get("HEAD_REF", "")
+    only = f"{NEW}/{ref.removeprefix('test/')}" if ref.startswith("test/") else None
     for manifest in sorted(Path().glob("**/lab.json")):
+        if only and manifest.parent.as_posix() != only:
+            continue
         why = here(json.loads(manifest.read_text()), manifest.parts[0] == NEW)
         if why:
             print(f"On the lab desktop only: {manifest.parent}, {why}", file=sys.stderr)

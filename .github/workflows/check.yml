@@ -39,7 +39,7 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
         run: python3 checks/new_tests.py ${BASE:+"$BASE"}
   # Every short test, the way the lab desktop runs it. checks/folders.py finds them and names those that only the desktop
-  # can run: they take long or need a tool that this machine doesn't have.
+  # can run: they take long or need a tool that this machine doesn't have. For a new article's test, only that one.
   find:
     needs: check
     runs-on: ubuntu-24.04
@@ -51,6 +51,8 @@ jobs:
         with:
           persist-credentials: false
       - id: find
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: echo "folders=$(python3 checks/folders.py)" >> "$GITHUB_OUTPUT"
   # The way a test for a new article is tried, tried itself: every tool, and no way out.
   trial:

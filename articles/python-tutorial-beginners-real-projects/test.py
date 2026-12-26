@@ -340,14 +340,14 @@ for name, code, expected in EXAMPLES:
     r = run(name, code)
     check(name + " prints exactly the output shown in the article", r.returncode == 0 and r.stdout.strip() == expected.strip(), (r.stdout, r.stderr[-200:]))
 
-# ask.py: input is piped instead of typed, so the typed 45 is not echoed in stdout
+# ask.py: the answer is piped in, not typed, so neither 45 nor its Enter shows: the next line follows the prompt directly
 r = run("ask.py", r'''# ask.py
 minutes = input("How many minutes? ")
 print(type(minutes))
 seconds = int(minutes) * 60
 print(f"That is {seconds} seconds.")
 ''', stdin="45\n")
-check("ask.py: input() returns a str and 45 minutes is 2700 seconds", r.returncode == 0 and r.stdout.splitlines()[-2:] == ["<class 'str'>", "That is 2700 seconds."] and r.stdout.startswith("How many minutes? "), r.stdout)
+check("ask.py: input() returns a str and 45 minutes is 2700 seconds", r.returncode == 0 and r.stdout == "How many minutes? <class 'str'>\nThat is 2700 seconds.\n", r.stdout)
 
 # bad_indent.py
 r = run("bad_indent.py", r'''# bad_indent.py
