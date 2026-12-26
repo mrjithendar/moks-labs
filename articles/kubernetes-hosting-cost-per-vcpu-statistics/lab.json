@@ -1,0 +1,19 @@
+{
+  "id": "kubernetes-hosting-cost-per-vcpu-statistics",
+  "title": "Check the arithmetic in the Kubernetes hosting cost per vCPU and GB article",
+  "articles": [
+    "kubernetes-hosting-cost-per-vcpu-statistics"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
