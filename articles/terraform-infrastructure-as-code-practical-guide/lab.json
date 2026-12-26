@@ -1,6 +1,6 @@
 {
   "id": "terraform-infrastructure-as-code-practical-guide",
-  "title": "Terraform plan/apply loop, state, validation and version constraint behaviour with terraform_data",
+  "title": "Terraform plan/apply loop, state, validation and version constraints with terraform_data",
   "articles": [
     "terraform-infrastructure-as-code-practical-guide"
   ],

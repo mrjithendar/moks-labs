@@ -2,7 +2,8 @@ import os, re, subprocess, sys, tempfile, shutil, json
 
 env = dict(os.environ)
 env['CHECKPOINT_DISABLE'] = '1'
-env['TF_IN_AUTOMATION'] = '1'
+# TF_IN_AUTOMATION is deliberately not set: it hides the 'Saved the plan to' hint the article shows.
+env.pop('TF_IN_AUTOMATION', None)
 fails = 0
 
 
@@ -65,7 +66,8 @@ terraform state list
     run(['terraform', 'init', '-no-color'], d1b)
     rc, out = run(['terraform', 'plan', '-no-color', '-out=tfplan'], d1b)
     rc2, out2 = run(['terraform', 'state', 'list'], d1b)
-    check('plan -out alone creates nothing (no state entry, no state file)', out2.strip() == '' and not os.path.exists(os.path.join(d1b, 'terraform.tfstate')), out2)
+    # 'state list' on a never-applied folder prints an error about a missing state file; what matters is that no resource is listed and no state file exists
+    check('plan -out alone creates nothing (no resource in state, no state file)', 'terraform_data.demo' not in out2 and not os.path.exists(os.path.join(d1b, 'terraform.tfstate')), out2)
 
     # ---- Step 2 (article's bash block, unchanged)
     script2 = '''cat > main.tf <<'EOF'
@@ -99,7 +101,6 @@ terraform init -no-color > /dev/null && terraform apply -no-color -auto-approve 
     check('bad input: exit code is 1', 'exit code: 1' in bad, bad)
 
     # ---- no state entry -> plans a second object
-    os.remove(os.path.join(d1, 'terraform.tfstate'))
     for fn in os.listdir(d1):
         if fn.startswith('terraform.tfstate'):
             os.remove(os.path.join(d1, fn))
