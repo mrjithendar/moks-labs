@@ -1,0 +1,19 @@
+{
+  "id": "python-tutorial-beginners-real-projects",
+  "title": "Python tutorial: standalone examples and standalone-runnable MOKS excerpts print what the article says",
+  "articles": [
+    "python-tutorial-beginners-real-projects"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
