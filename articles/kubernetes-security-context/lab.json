@@ -1,0 +1,20 @@
+{
+  "id": "kubernetes-security-context",
+  "title": "check-settings.sh output and capability decoding match the article",
+  "articles": [
+    "kubernetes-security-context"
+  ],
+  "needs": [
+    "python3",
+    "dash"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
