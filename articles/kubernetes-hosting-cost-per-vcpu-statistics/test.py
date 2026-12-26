@@ -38,10 +38,17 @@ rows = [
  ('EC2 c7g.xlarge', 4, 8, '120.38', 'USD', '112.55', '28.14', '14.07'),
  ('EC2 c7i.xlarge', 4, 8, '148.70', 'USD', '139.04', '34.76', '17.38'),
 ]
+# The article says EC2 is hourly rate x 730 hours, so the dollar monthly figure is
+# the unrounded hourly product (120.377 and 148.701); the euro price is converted from that.
+exact_usd = {
+    'EC2 c7g.xlarge': D('0.1649') * 730,
+    'EC2 c7i.xlarge': D('0.2037') * 730,
+}
 for n, v, g, p, cur, eur, pv, pg in rows:
     p, eur = D(p), D(eur)
     if cur == 'USD':
-        check(n + ': USD price converts to stated euros', r2(p / RATE), eur)
+        src = exact_usd.get(n, p)
+        check(n + ': USD price converts to stated euros', r2(src / RATE), eur)
     check(n + ': euro price / vCPU', r2(eur / v), D(pv))
     check(n + ': euro price / GB', r2(eur / g), D(pg))
 
@@ -59,12 +66,12 @@ check('EC2 c7i 0.2037 * 730', r2(D('0.2037') * 730), D('148.70'))
 check('EKS standard 0.10 * 730', r2(D('0.10') * 730), D('73.00'))
 check('EKS extended 0.60 * 730', r2(D('0.60') * 730), D('438.00'))
 check('OVH Standard 0.099 * 730', r2(D('0.099') * 730), D('72.27'))
-check('EKS $73 is about $73 a month; $438 about $438', (r2(D('73') ), r2(D('438'))), (D('73.00'), D('438.00')))
+check('EKS $73 is about $73 a month; $438 about $438', (r2(D('73')), r2(D('438'))), (D('73.00'), D('438.00')))
 
-# ratios in key statistics
-low = D('1.18')
-ratio_g = D('28.14') / low
-ratio_x = D('34.76') / low
+# ratios in key statistics: euro price per vCPU, unrounded, against Contabo's lowest
+low = D('7.06') / 6
+ratio_g = (D('112.55') / 4) / low
+ratio_x = (D('139.04') / 4) / low
 print('ratios', round(ratio_g, 2), round(ratio_x, 2))
 check('Graviton about 24 times Contabo lowest', round(ratio_g), 24)
 check('x86 about 30 times Contabo lowest', round(ratio_x), 30)
