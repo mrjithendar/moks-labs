@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/argocd-sync-waves",
+  "test": "argocd-sync-waves",
+  "run": 1,
+  "passed": true,
+  "checks": 25,
+  "finishedAt": "2026-12-26T18:44:17.000Z",
+  "milliseconds": 229000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/65b68eff2547/argocd-sync-waves",
+  "command": "python3 test.py"
+}
