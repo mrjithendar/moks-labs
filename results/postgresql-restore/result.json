@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/k3s-postgresql-disaster-recovery-measured-restore-time",
+  "test": "postgresql-restore",
+  "run": 1,
+  "passed": true,
+  "checks": 0,
+  "finishedAt": "2026-12-22T12:20:23.000Z",
+  "milliseconds": 1304000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/558f4d8f8721/postgresql-recovery/desktop",
+  "command": "python3 restore_lab.py report"
+}
