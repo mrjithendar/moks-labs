@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
-"""Gets the programs of the small Kubernetes that some tests start: an API server without nodes, cert-manager and Istio.
+"""Downloads the programs that a test starts for itself: a Kubernetes API server without nodes, cert-manager and Istio.
 
-  sudo python3 -I checks/kubernetes.py [FOLDER]     FOLDER is /var/lib/desktop/lab-kubernetes when left out
-
-It downloads what is missing, checks each file against the SHA-256 below before anything is taken out of it, and removes what
-is no longer listed. Nothing is started and nothing is put into PATH. About 350 MB to download, and 750 MB on the disk.
-
-The lab desktop has the same file (k8s-deployments, ubuntu-desktop-tools/lab-kubernetes.py). A version changes there first,
-then here. Linux on x86-64 only. Standard library only.
+A test that needs them keeps a copy of this file next to its own, because a test sees only its own folder, and calls
+get(FOLDER, "bin/etcd", ...) with a folder of its own that it removes at the end. So nothing stays on the machine.
+checks/safety.py lets a test's copy through only while it is the same as this file: a version changes here first, then in
+the copies. Each file is checked against the SHA-256 below before anything is taken out of it. Linux on x86-64 only.
+Standard library only.
 """
 import hashlib
 import json
 import shutil
-import sys
 import tarfile
 import tempfile
 import urllib.request
@@ -45,13 +42,13 @@ REGISTRIES = {"docker.io": ("https://auth.docker.io/token?service=registry.docke
 
 def download(address, wanted, file):
     if not address.startswith("image:"):
-        request = urllib.request.Request(address, headers={"User-Agent": "lab-kubernetes"})
+        request = urllib.request.Request(address, headers={"User-Agent": "moks-labs"})
     else:
         host, image = address.removeprefix("image:").split("/", 1)
         login, registry = REGISTRIES[host]
         with urllib.request.urlopen(f"{login}&scope=repository:{image}:pull", timeout=60) as answer:
             login = json.load(answer)["token"]
-        request = urllib.request.Request(f"{registry}/v2/{image}/blobs/sha256:{wanted}", headers={"User-Agent": "lab-kubernetes"})
+        request = urllib.request.Request(f"{registry}/v2/{image}/blobs/sha256:{wanted}", headers={"User-Agent": "moks-labs"})
         # For the registry only: the storage that it sends us on to refuses a request with a second pass.
         request.add_unredirected_header("Authorization", f"Bearer {login}")
     for attempt in range(3):
@@ -65,52 +62,28 @@ def download(address, wanted, file):
     with file.open("rb") as f:
         found = hashlib.file_digest(f, "sha256").hexdigest()
     if found != wanted:
-        raise ValueError(f"has SHA-256 {found}, not {wanted or 'one that is listed'}")
+        raise ValueError(f"has SHA-256 {found}, not {wanted}")
 
 
-def put(place, address, wanted, targets):
-    """Downloads one entry of FILES and puts its files in their places, each whole or not at all."""
-    with tempfile.TemporaryDirectory(dir=place, prefix=".new-") as tmp:
-        file = Path(tmp) / "download"
-        download(address, wanted, file)
-        for target, member in targets.items():
-            new = Path(tmp) / "file"
-            if member is None:
-                shutil.copyfile(file, new)
-            else:
-                with tarfile.open(file) as archive, archive.extractfile(member) as packed, new.open("wb") as out:
-                    shutil.copyfileobj(packed, out)
-            new.chmod(0o755 if target.startswith("bin/") else 0o644)
-            (place / target).parent.mkdir(mode=0o755, exist_ok=True)
-            new.replace(place / target)
-
-
-def main(place):
-    place.mkdir(parents=True, exist_ok=True)
-    note = place / "installed.json"
-    have = json.loads(note.read_text()) if note.exists() else {}
-    listed = {target: wanted for wanted, _, targets in FILES for target in targets}
-    for target in [t for t, sum_ in have.items() if listed.get(t) != sum_]:
-        (place / target).unlink(missing_ok=True)
-        del have[target]
-    wrong = []
-    for wanted, address, targets in FILES:
-        if all(have.get(t) == wanted and (place / t).is_file() for t in targets):
+def get(place, *names):
+    """Downloads these files (names as in FILES) into the folder. OSError or ValueError when one can't be had as it should be."""
+    if unknown := set(names) - {name for _, _, files in FILES for name in files}:
+        raise ValueError(f"not in the list: {', '.join(sorted(unknown))}")
+    for wanted, address, files in FILES:
+        if not set(names) & set(files):
             continue
-        try:
-            put(place, address, wanted, targets)
-        except (ValueError, KeyError, OSError) as error:  # KeyError: the archive has no such file
-            wrong.append(f"{address}: {error}")
-            continue
-        have |= dict.fromkeys(targets, wanted)
-        note.write_text(json.dumps(have, indent=1))
-        print(f"{', '.join(targets)}: downloaded", flush=True)
-    if wrong:
-        sys.exit("\n".join(wrong))
-    print(f"The small Kubernetes: {KUBERNETES}, etcd {ETCD}, cert-manager {CERT_MANAGER}, Istio {ISTIO}, Gateway API {GATEWAY_API}")
-
-
-if __name__ == "__main__":
-    if len(sys.argv) > 2 or sys.argv[1:2] in (["-h"], ["--help"]):
-        sys.exit(__doc__)
-    main(Path(sys.argv[1] if sys.argv[1:] else "/var/lib/desktop/lab-kubernetes"))
+        with tempfile.TemporaryDirectory(dir=place) as tmp:
+            packed = Path(tmp) / "download"
+            try:
+                download(address, wanted, packed)
+            except ValueError as error:
+                raise ValueError(f"{address} {error}") from None
+            for name, member in files.items():
+                file = Path(place) / name
+                file.parent.mkdir(exist_ok=True)
+                if member is None:
+                    packed.replace(file)
+                else:
+                    with tarfile.open(packed) as archive, archive.extractfile(member) as content, file.open("wb") as out:
+                        shutil.copyfileobj(content, out)
+                file.chmod(0o755 if name.startswith("bin/") else 0o644)

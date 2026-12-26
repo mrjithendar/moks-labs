@@ -1,7 +1,8 @@
 """Stops what must never reach this public repository or the lab desktop. Run it from the top: python3 checks/safety.py
 
 Everywhere: keys and tokens, email addresses, internet addresses of machines, private host names.
-In a folder with a lab.json: administrator commands, installs, and web addresses outside the test itself.
+In a folder with a lab.json: administrator commands, installs, and web addresses outside the test itself. One file may
+download: a programs.py that is the same as checks/programs.py, which names every file with its SHA-256.
 It finds mistakes, not tricks: whoever merges a pull request still reads the test.
 """
 import ipaddress
@@ -26,6 +27,7 @@ EXAMPLE = re.compile(r"(?:^|\.)(?:example(?:\.(?:com|org|net))?|test|invalid|loc
 
 ADMIN = re.compile(r"(?:^|[\s\"'`;&|(\[])(sudo|doas|pkexec|setcap|chroot|unshare|nsenter|mount|mkfs(?:\.\w+)?|systemctl)(?=$|[\s\"'`;&|)\],])")
 INSTALL = re.compile(r"\b(?:pip3?|npm|pnpm|yarn|apt|apt-get|gem|cargo|go|brew|uv|pipx)[\"',\s]+(?:install|add|ci|get)\b|\b(?:npx|uvx)\b|\bgit[\"',\s]+clone\b")
+SHARED = Path(__file__).with_name("programs.py")
 WEB = re.compile(r"\bhttps?://([^\s/:\"'<>`)?#]+)", re.I)
 
 
@@ -52,6 +54,11 @@ def problems(path, text, in_test):
                       if m[1] not in ("127.0.0.1", "localhost") and not EXAMPLE.search(m[1])]
         for what in dict.fromkeys(found):
             yield f"{path}:{number}: {what}"
+
+
+def shared(path, text):
+    """The one downloader, unchanged. A copy with any other word in it is checked like the rest of the test."""
+    return path.name == SHARED.name and text == SHARED.read_text()
 
 
 def lab(path, ids):
@@ -98,7 +105,7 @@ def main():
         except UnicodeDecodeError:
             found += [f"{f}: not text, so it can't be read before the merge"] if f.suffix not in (".png", ".jpg", ".webp") else []
             continue
-        found += problems(f, text, any(t in f.parents for t in tests))
+        found += problems(f, text, any(t in f.parents for t in tests) and not shared(f, text))
     for f in labs:
         found += lab(f, ids)
     print("\n".join(found) if found else f"{len(files)} files and {len(labs)} tests, nothing found")

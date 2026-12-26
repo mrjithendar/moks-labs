@@ -457,7 +457,7 @@ def windows(lab):
     check("article", "refused: a windowDuration such as \"2 hours\", no cron, no windowDuration, an unknown time zone", "accepted" not in answers, answers)
 
 
-with Cluster() as k:
+with Cluster("bin/cert-manager-controller", "bin/cert-manager-webhook", "bin/cmctl", "crds/cert-manager.yaml") as k:
     start_cert_manager(k)
     lab = Lab(k)
     lab.ca.start()

@@ -25,6 +25,13 @@ wrong = [f"missed: {b}" for b in BAD if not list(safety.problems(Path("x.md"), b
 wrong += [f"missed in a test: {b}" for b in BAD_IN_TEST if not list(safety.problems(Path("t/x.sh"), b, True))]
 wrong += [f"wrongly caught: {g}: {p}" for g in GOOD for p in safety.problems(Path("t/x.sh"), g, True)]
 
+# The one file that may download is the shared one, word for word.
+one = safety.SHARED.read_text()
+wrong += [f"{name}: expected {'let through' if good else 'checked'}" for name, text, good in [("t/programs.py", one, True), ("t/programs.py", one + "\n", False), ("t/other.py", one, False)]
+          if safety.shared(Path(name), text) != good]
+if not list(safety.problems(Path("t/programs.py"), one, True)):
+    wrong.append("a changed programs.py would not be caught")
+
 folder = Path(tempfile.mkdtemp())
 (folder / "test.py").write_text("")
 fine = {"id": "one", "title": "One", "articles": ["one"], "needs": ["python3"], "minutes": 1, "timeout_minutes": 5, "min_free_gb": 1,
