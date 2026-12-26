@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/python-vs-typescript",
+  "test": "python-vs-typescript",
+  "run": 2,
+  "passed": true,
+  "checks": 56,
+  "finishedAt": "2026-12-26T05:13:33.000Z",
+  "milliseconds": 5000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/b57e0905642e/articles/python-vs-typescript",
+  "command": "python3 test.py"
+}
