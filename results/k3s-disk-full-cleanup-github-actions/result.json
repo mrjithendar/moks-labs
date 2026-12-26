@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/k3s-disk-full-cleanup-github-actions",
+  "test": "k3s-disk-full-cleanup-github-actions",
+  "run": 1,
+  "passed": true,
+  "checks": 23,
+  "finishedAt": "2026-12-26T06:21:52.000Z",
+  "milliseconds": 2000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/be4c0a7666f1/articles/k3s-disk-full-cleanup-github-actions",
+  "command": "python3 test.py"
+}
