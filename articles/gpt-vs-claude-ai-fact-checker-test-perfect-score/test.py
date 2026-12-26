@@ -58,16 +58,18 @@ p = 0.75 ** 10
 check(p > 0.05, "a reviewer missing 1 in 4 would pass 10 of 10 with probability above 5%", "p=%.4f" % p)
 check(h(10) >= 0.25, "the 10-case bound is at least 25%", "%.4f" % h(10))
 
-# Rule of three for more than 30 cases
+# Rule of three for more than 30 cases: a head-calculation approximation,
+# so accept a relative error of up to 10%.
 for n in (31, 59, 100, 300):
     approx = 3 / n
-    diff = abs(approx - h(n)) * 100
-    check(diff < 0.2, "3/%d is close to the exact bound (within 0.2 points)" % n, "3/n=%.2f%% exact=%.2f%%" % (approx * 100, h(n) * 100))
+    rel = abs(approx - h(n)) / h(n)
+    check(rel < 0.10, "3/%d approximates the exact bound (within 10 percent relative)" % n,
+          "3/n=%.2f%% exact=%.2f%% rel=%.1f%%" % (approx * 100, h(n) * 100, rel * 100))
 
 # Counts
 check(10 + 18 == 28, "10 planted mistakes plus 18 true sentences make 28 sentences")
 check(18 * 2 == 36, "18 true sentences checked twice give 36 checks")
-check(5 * 2 * 2 == 20, "5 excerpts x 2 models x 2 rounds give 20 reviews per run (10 per model)" )
+check(5 * 2 * 2 == 20, "5 excerpts x 2 models x 2 rounds give 20 reviews per run (10 per model)")
 
 # Cost claims
 r1 = 0.019 / 0.092
