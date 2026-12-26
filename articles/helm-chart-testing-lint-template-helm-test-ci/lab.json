@@ -1,0 +1,21 @@
+{
+  "id": "helm-chart-testing-lint-template-helm-test-ci",
+  "title": "Helm lint, template, schema, test-hook and flag statements checked offline",
+  "articles": [
+    "helm-chart-testing-lint-template-helm-test-ci"
+  ],
+  "needs": [
+    "python3",
+    "helm",
+    "bash"
+  ],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
