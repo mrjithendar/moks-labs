@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/terraform-lifecycle-rules-i-rely-on-prevent-destroy-create-before-destroy-and",
+  "test": "terraform-lifecycle-rules",
+  "run": 3,
+  "passed": true,
+  "checks": 22,
+  "finishedAt": "2026-12-25T02:15:41.000Z",
+  "milliseconds": 28000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/f7d708fa16ed/terraform-lifecycle-rules",
+  "command": "python3 test.py"
+}
