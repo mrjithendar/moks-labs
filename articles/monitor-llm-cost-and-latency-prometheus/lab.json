@@ -1,0 +1,20 @@
+{
+  "id": "monitor-llm-cost-and-latency-prometheus",
+  "title": "LLM cost and latency Prometheus alert rules and PromQL checked with promtool, plus the instrumentation sketch",
+  "articles": [
+    "monitor-llm-cost-and-latency-prometheus"
+  ],
+  "needs": [
+    "python3",
+    "promtool"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
