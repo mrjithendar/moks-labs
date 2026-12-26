@@ -1,0 +1,19 @@
+{
+  "id": "nextjs-page-cache-valkey-jithendar-com",
+  "title": "Two-layer page cache handler with generation counter, plus the warm-up script",
+  "articles": [
+    "nextjs-page-cache-valkey-jithendar-com"
+  ],
+  "needs": [
+    "node"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "node",
+      "check.mjs"
+    ]
+  ]
+}
