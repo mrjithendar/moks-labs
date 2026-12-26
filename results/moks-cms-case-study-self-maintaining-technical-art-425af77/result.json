@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/moks-cms-case-study-self-maintaining-technical-articles",
+  "test": "moks-cms-case-study-self-maintaining-technical-art-425af77",
+  "run": 1,
+  "passed": true,
+  "checks": 12,
+  "finishedAt": "2026-12-26T06:27:16.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/c9ff2632f3d6/articles/moks-cms-case-study-self-maintaining-technical-art-425af77",
+  "command": "python3 test.py"
+}
