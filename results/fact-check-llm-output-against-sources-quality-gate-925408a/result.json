@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/fact-check-llm-output-against-sources-quality-gates",
+  "test": "fact-check-llm-output-against-sources-quality-gate-925408a",
+  "run": 1,
+  "passed": true,
+  "checks": 17,
+  "finishedAt": "2026-12-26T06:14:28.000Z",
+  "milliseconds": 0,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/c7b04ba774c7/articles/fact-check-llm-output-against-sources-quality-gate-925408a",
+  "command": "python3 test.py"
+}
