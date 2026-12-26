@@ -1,0 +1,19 @@
+{
+  "id": "fact-check-llm-output-against-sources-quality-gate-925408a",
+  "title": "Number grounding: whole-token matching and critical-number extraction from the article's code",
+  "articles": [
+    "fact-check-llm-output-against-sources-quality-gates"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
