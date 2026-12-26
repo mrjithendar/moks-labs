@@ -35,7 +35,9 @@ jobs:
           python3 checks/safety.py
       - name: The tests for new articles have their shape, and a pull request for one changes nothing else
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          # What is checked out is the merge with main as it is now, and its first parent is that main. The pull request's own
+          # base.sha is older when another test was merged meanwhile, and that test would count as this one's change.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
           HEAD_REF: ${{ github.head_ref }}
         run: python3 checks/new_tests.py ${BASE:+"$BASE"}
   # Every short test, the way the lab desktop runs it. checks/folders.py finds them and names those that only the desktop
