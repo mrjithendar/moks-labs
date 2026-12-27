@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/cloudnativepg-postgres-cluster-minikube-terraform",
+  "test": "cloudnativepg-postgres-cluster-minikube-terraform",
+  "run": 1,
+  "passed": true,
+  "checks": 22,
+  "finishedAt": "2026-12-27T06:45:23.000Z",
+  "milliseconds": 7000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/dfa3eb175e10/articles/cloudnativepg-postgres-cluster-minikube-terraform",
+  "command": "python3 test.py"
+}
