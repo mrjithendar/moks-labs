@@ -1,0 +1,20 @@
+{
+  "id": "learning-typescript-real-project-jithendar-com",
+  "title": "TypeScript tutorial: runtime results of the article's JS and TS snippets",
+  "articles": [
+    "learning-typescript-real-project-jithendar-com"
+  ],
+  "needs": [
+    "python3",
+    "node"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
