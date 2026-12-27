@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/switch-embedding-model-bge-m3-seo-agent-jithendar-com",
+  "test": "switch-embedding-model-bge-m3-seo-agent-jithendar-4072e69",
+  "run": 1,
+  "passed": true,
+  "checks": 24,
+  "finishedAt": "2026-12-27T06:18:20.000Z",
+  "milliseconds": 0,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/05a09419f8cf/articles/switch-embedding-model-bge-m3-seo-agent-jithendar-4072e69",
+  "command": "python3 test.py"
+}
