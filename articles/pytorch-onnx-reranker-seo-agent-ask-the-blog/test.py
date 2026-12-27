@@ -186,7 +186,7 @@ async def main():
     gate, _ = make(Reverse())
     h, out, why = await outcome_of(gate)
     check(why == 'applied' and anchors(out) == ['s4', 's3', 's2', 's1', 's0'], 'working model: applied, model order', (why, anchors(out)))
-    _, out, why = await gate.rerank('q', [])
+    out, why = await gate.rerank('q', [])
     check(why == 'applied' and out == [], 'no hits: applied with nothing to do', why)
 
     # timeline from the article: one slot, 20 ms limit
