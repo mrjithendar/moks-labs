@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: overcommit
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: overcommit
+  template:
+    metadata:
+      labels:
+        app: overcommit
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/app:1
+        resources:
+          requests:
+            memory: 1Gi
+          limits:
+            memory: 3Gi

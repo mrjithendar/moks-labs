@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: surge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: surge
+  template:
+    metadata:
+      labels:
+        app: surge
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/app:1
+        resources:
+          requests:
+            memory: 64Mi

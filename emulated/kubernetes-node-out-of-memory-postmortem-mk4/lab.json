@@ -1,0 +1,20 @@
+{
+  "id": "kubernetes-node-out-of-memory-postmortem-mk4",
+  "title": "Scheduler counts memory requests, overcommitted limits are allowed, and rollouts surge a new pod first, on an emulated Kubernetes",
+  "articles": [
+    "kubernetes-node-out-of-memory-postmortem-mk4"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
