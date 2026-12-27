@@ -1,0 +1,20 @@
+{
+  "id": "learning-terraform-real-project-tools-repository",
+  "title": "Terraform practice project: variables, validation, precedence, for_each, moved, removed and stale plans",
+  "articles": [
+    "learning-terraform-real-project-tools-repository"
+  ],
+  "needs": [
+    "terraform",
+    "python3"
+  ],
+  "minutes": 4,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
