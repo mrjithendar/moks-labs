@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/github-actions-authenticate-minikube",
+  "test": "github-actions-authenticate-minikube",
+  "run": 1,
+  "passed": true,
+  "checks": 10,
+  "finishedAt": "2026-12-27T06:58:46.000Z",
+  "milliseconds": 31000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/4f44e88ba27a/emulated/github-actions-authenticate-minikube",
+  "command": "python3 steps.py"
+}
