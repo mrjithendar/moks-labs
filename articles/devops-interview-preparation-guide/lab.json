@@ -1,0 +1,19 @@
+{
+  "id": "devops-interview-preparation-guide",
+  "title": "Interview guide Python problems: log parser, retry backoff and health check behave as described",
+  "articles": [
+    "devops-interview-preparation-guide"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
