@@ -1,0 +1,19 @@
+{
+  "id": "switch-embedding-model-bge-m3-seo-agent-jithendar-4072e69",
+  "title": "bge-m3 migration: calibration table, stale-vector check and the article's arithmetic",
+  "articles": [
+    "switch-embedding-model-bge-m3-seo-agent-jithendar-com"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
