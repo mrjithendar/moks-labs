@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: github-ci-deployer
+  namespace: jithendar
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: github-ci-deployer
+  namespace: jithendar
+rules:
+# kubectl rollout status
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch"]
+# kubectl set image, and kubectl rollout restart when a release is run again
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  resourceNames: ["jithendar-com", "practice-executor-api", "practice-dispatcher", "seo-agent"]
+  verbs: ["patch"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+---
+# The article mentions a RoleBinding but does not show it; this is the obvious one.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: github-ci-deployer
+  namespace: jithendar
+subjects:
+- kind: ServiceAccount
+  name: github-ci-deployer
+  namespace: jithendar
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: github-ci-deployer
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: github-ci-deployer-token
+  namespace: jithendar
+  annotations:
+    kubernetes.io/service-account.name: github-ci-deployer
+type: kubernetes.io/service-account-token

@@ -1,0 +1,20 @@
+{
+  "id": "github-actions-authenticate-minikube",
+  "title": "CI ServiceAccount Role: kubectl auth can-i answers for a narrow namespaced Role, on an emulated Kubernetes",
+  "articles": [
+    "github-actions-authenticate-minikube"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
