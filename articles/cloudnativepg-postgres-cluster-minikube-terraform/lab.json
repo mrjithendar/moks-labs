@@ -1,0 +1,20 @@
+{
+  "id": "cloudnativepg-postgres-cluster-minikube-terraform",
+  "title": "Terraform postgres_databases validations and tenant roles/databases local from the CloudNativePG article",
+  "articles": [
+    "cloudnativepg-postgres-cluster-minikube-terraform"
+  ],
+  "needs": [
+    "python3",
+    "terraform"
+  ],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
