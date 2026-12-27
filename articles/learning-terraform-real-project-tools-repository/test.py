@@ -178,7 +178,10 @@ check(rc == 0, 'validate succeeds after init', o)
 rc, o = plan(D)
 check(rc == 0 and 'Plan: 3 to add' in o, 'plan of the suggested answers shows 3 to add', o)
 p = n(o)
-check('site_name = (known after apply)' in p and 'service_labels = (known after apply)' in p, 'both outputs show (known after apply) in the plan', p[-600:])
+sec = p.split('Changes to Outputs:')[-1]
+sl = sec.split('service_labels', 1)[1] if 'service_labels' in sec else ''
+# the map keys are known, only the label values are unknown, so look for the marker inside the service_labels part
+check('site_name = (known after apply)' in sec and '(known after apply)' in sl, 'both outputs show (known after apply) in the plan', p[-600:])
 rc, o = plan(D, '-var', 'environment=Prod')
 check(rc != 0 and 'Invalid value for variable' in n(o) and 'Use a lowercase environment name, up to 20 characters.' in n(o), 'plan -var environment=Prod stops with Invalid value for variable and the message', o)
 for val, ok in [('qa', True), ('qa-1', True), ('1abc', False), ('a' * 20, True), ('a' * 21, False), ('a_b', False)]:
@@ -360,12 +363,14 @@ rc, o = plan(D, '-var', 'ses_enabled=true')
 check(rc == 0 and 'Plan: 1 to add' in o, 'count = var.flag ? 1 : 0 switches a resource on', o)
 
 # ---------- count replaces by position
+# terraform_data marks replacement by its triggers_replace argument with 'must be replaced' but prints no '# forces replacement'
+# note (that marker belongs to provider schemas such as the article's aws_subnet), so it is not demanded here.
 D = 'rep'
 w(D, 'main.tf', var('azs', 'list(string)', '["a", "b"]') + 'resource "terraform_data" "sub" {\n  count            = length(var.azs)\n  triggers_replace = var.azs[count.index]\n}\n')
 init(D)
 apply(D)
 rc, o = plan(D, '-var', 'azs=["b","a"]')
-check(rc == 0 and '-/+' in o and '# forces replacement' in o and '2 to add, 0 to change, 2 to destroy' in o and 'id' in o and '(known after apply)' in o, 'reordering a count list replaces the instances: -/+, # forces replacement, known after apply', o)
+check(rc == 0 and '-/+' in o and 'must be replaced' in o and '2 to add, 0 to change, 2 to destroy' in o and '(known after apply)' in o, 'reordering a count list replaces the instances: -/+, must be replaced, known after apply', o)
 
 # ---------- moved and removed
 D = 'mv'
