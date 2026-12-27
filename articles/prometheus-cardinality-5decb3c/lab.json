@@ -1,0 +1,20 @@
+{
+  "id": "prometheus-cardinality-5decb3c",
+  "title": "Prometheus cardinality script output, rule files and PromQL checks with promtool",
+  "articles": [
+    "prometheus-cardinality"
+  ],
+  "needs": [
+    "python3",
+    "promtool"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
