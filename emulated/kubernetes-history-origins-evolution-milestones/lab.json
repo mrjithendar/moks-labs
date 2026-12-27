@@ -1,6 +1,6 @@
 {
   "id": "kubernetes-history-origins-evolution-milestones",
-  "title": "Deployment self-healing, stable API groups, and Pod Security levels from the Kubernetes history article, on an emulated Kubernetes",
+  "title": "Deployment self-healing, stable API groups and Pod Security levels from the Kubernetes history article, on an emulated Kubernetes",
   "articles": [
     "kubernetes-history-origins-evolution-milestones"
   ],

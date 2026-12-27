@@ -1,4 +1,4 @@
-# Deployment self-healing, stable API groups, and Pod Security levels from the Kubernetes history article, on an emulated Kubernetes
+# Deployment self-healing, stable API groups and Pod Security levels from the Kubernetes history article, on an emulated Kubernetes
 
 Compares the commands and code of one article with what it says about them:
 
@@ -8,7 +8,7 @@ Compares the commands and code of one article with what it says about them:
 - Job and CronJob are served from batch/v1
 - CustomResourceDefinitions are served as a stable API
 - PodSecurityPolicy no longer exists in the policy API group
-- Pod Security Admission applies per namespace: a privileged Pod is refused in a restricted namespace and accepted in a privileged one
+- Pod Security Admission applies per namespace: a Pod violating the restricted level is refused in a restricted namespace and accepted in a privileged one
 
 It holds no program of its own: `steps.py`, the same file in every such test, runs the `kubectl` commands of `steps.json`. The control plane is real. The nodes and pods are emulated, so nothing runs inside a pod.
 
