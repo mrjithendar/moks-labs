@@ -1,0 +1,19 @@
+{
+  "id": "ssg-isr-nextjs-jithendar-com",
+  "title": "Generation-counter ISR cache handler and warm-up worker logic",
+  "articles": [
+    "ssg-isr-nextjs-jithendar-com"
+  ],
+  "needs": [
+    "node"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "node",
+      "test.mjs"
+    ]
+  ]
+}
