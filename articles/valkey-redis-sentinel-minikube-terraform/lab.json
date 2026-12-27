@@ -1,0 +1,22 @@
+{
+  "id": "valkey-redis-sentinel-minikube-terraform",
+  "title": "Valkey post-renderer, tenant ACL Terraform and Helm list replacement",
+  "articles": [
+    "valkey-redis-sentinel-minikube-terraform"
+  ],
+  "needs": [
+    "python3",
+    "dash",
+    "terraform",
+    "helm"
+  ],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
