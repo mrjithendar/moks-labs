@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/keda-autoscaling-requests-per-second-jithendar-com",
+  "test": "keda-autoscaling-requests-per-second-jithendar-com",
+  "run": 1,
+  "passed": true,
+  "checks": 4,
+  "finishedAt": "2026-12-27T06:05:52.000Z",
+  "milliseconds": 37000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/92582bbdd6e0/emulated/keda-autoscaling-requests-per-second-jithendar-com",
+  "command": "python3 steps.py"
+}
