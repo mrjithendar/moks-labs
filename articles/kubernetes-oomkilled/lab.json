@@ -1,0 +1,22 @@
+{
+  "id": "kubernetes-oomkilled",
+  "title": "why-killed.sh verdicts on fixture pods, and the OOM alert rule checked by promtool",
+  "articles": [
+    "kubernetes-oomkilled"
+  ],
+  "needs": [
+    "bash",
+    "jq",
+    "python3",
+    "promtool"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
