@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jithendar-com
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: jithendar-com
+  template:
+    metadata:
+      labels:
+        app: jithendar-com
+    spec:
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app: jithendar-com
+        matchLabelKeys:
+        - pod-template-hash
+        nodeTaintsPolicy: Honor
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+      containers:
+      - name: site
+        image: registry.example.com/jithendar-com:latest

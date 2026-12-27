@@ -1,0 +1,20 @@
+{
+  "id": "how-i-built-jithendar-com",
+  "title": "Required topology spread for two replicas and the seo-flow CronJob spec, on an emulated Kubernetes",
+  "articles": [
+    "how-i-built-jithendar-com"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}

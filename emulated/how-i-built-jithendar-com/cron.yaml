@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: seo-flow-gsc-sync
+spec:
+  schedule: "10 6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: trigger
+              image: registry.example.com/seo-agent:latest
+              command: ["python", "-m", "app.trigger", "gsc_sync_flow"]
