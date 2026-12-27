@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/prometheus-cardinality",
+  "test": "prometheus-cardinality-5decb3c",
+  "run": 1,
+  "passed": true,
+  "checks": 18,
+  "finishedAt": "2026-12-27T01:36:26.000Z",
+  "milliseconds": 4000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/501e8fb52e93/articles/prometheus-cardinality-5decb3c",
+  "command": "python3 test.py"
+}
