@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/learning-typescript-real-project-jithendar-com",
+  "test": "learning-typescript-real-project-jithendar-com",
+  "run": 1,
+  "passed": true,
+  "checks": 17,
+  "finishedAt": "2026-12-27T06:55:21.000Z",
+  "milliseconds": 2000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/e72813471c62/articles/learning-typescript-real-project-jithendar-com",
+  "command": "python3 test.py"
+}
