@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/kubernetes-oomkilled",
+  "test": "kubernetes-oomkilled",
+  "run": 1,
+  "passed": true,
+  "checks": 21,
+  "finishedAt": "2026-12-27T01:35:21.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/ef47dc488f95/articles/kubernetes-oomkilled",
+  "command": "python3 test.py"
+}
