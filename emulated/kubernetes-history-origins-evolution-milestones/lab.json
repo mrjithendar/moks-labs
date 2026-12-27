@@ -1,0 +1,20 @@
+{
+  "id": "kubernetes-history-origins-evolution-milestones",
+  "title": "Deployment self-healing, stable API groups and Pod Security levels from the Kubernetes history article, on an emulated Kubernetes",
+  "articles": [
+    "kubernetes-history-origins-evolution-milestones"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
