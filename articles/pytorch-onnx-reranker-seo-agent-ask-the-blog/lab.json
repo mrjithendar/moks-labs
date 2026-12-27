@@ -1,0 +1,19 @@
+{
+  "id": "pytorch-onnx-reranker-seo-agent-ask-the-blog",
+  "title": "Reranker gate outcomes, slot release after a timeout, pyproject group and the article's numbers",
+  "articles": [
+    "pytorch-onnx-reranker-seo-agent-ask-the-blog"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
