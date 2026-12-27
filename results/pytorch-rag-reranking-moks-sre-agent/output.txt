@@ -1,0 +1,29 @@
+python 3.12.3
+ok limit: unset keeps the ceiling
+ok limit: a setting below the ceiling lowers it
+ok limit: a setting above the ceiling cannot raise it
+ok identifiers: S3 is too short, nothing protected
+ok identifiers: long ones kept, duplicates removed, order kept
+ok _prepare: at most 4 chunks per document
+ok _prepare: identical text is not sent twice
+ok _prepare: window of 30, remaining rows keep their order
+ok ordering: pinned first in original order, then current by score, then superseded/deprecated, then the rest
+ok ordering: ties fall back to the previous order
+ok _parse: a complete answer is accepted
+ok _parse: refuses the whole answer on a missing id
+ok _parse: refuses the whole answer on an extra id
+ok _parse: refuses the whole answer on a duplicate id
+ok _parse: refuses the whole answer on a NaN score
+ok _parse: refuses the whole answer on an infinite score
+ok _parse: refuses the whole answer on a boolean score
+ok _parse: refuses the whole answer on an extra key in a row
+ok _parse: refuses the whole answer on a non-dict body
+ok _parse: a different model revision is model_mismatch
+ok breaker: four failures do not open the circuit
+ok breaker: the fifth failure opens it for 30 seconds
+ok breaker: one more failure after the window reopens it straight away
+ok gate: 12 simultaneous requests with 1 worker and 4 queue places give 5 accepted and 7 refused
+ok gate: work is told how long it waited (non-negative numbers)
+ok gate: slots are free again once the computation has finished
+ok gate: a new request is accepted after the slots are freed
+failed: 0
