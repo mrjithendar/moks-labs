@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/loop-engineering-langchain-deep-agents-course-notes",
+  "test": "loop-engineering-langchain-deep-agents-course-note-b64408a",
+  "run": 1,
+  "passed": true,
+  "checks": 11,
+  "finishedAt": "2026-12-27T06:14:23.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/1455a52b9fbe/articles/loop-engineering-langchain-deep-agents-course-note-b64408a",
+  "command": "python3 test.py"
+}

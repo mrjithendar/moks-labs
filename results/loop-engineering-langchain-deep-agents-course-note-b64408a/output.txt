@@ -1,0 +1,13 @@
+python 3.12.3
+ok tool always times out: max_turns_reached after six turns, empty output
+ok without a failing tool the agent finishes on turn 1
+ok vague grader: max_iterations_reached after 3 iterations, first feedback needs improvement
+ok raising the retry limit on the vague grader only gives more failures
+ok rubric grader: satisfied after 2 iterations, first feedback names both gaps
+ok event handler runs the verification loop and keeps the ticket
+ok analyst proposes one instruction per recurring gap
+ok analyst keeps nothing when gaps recur in fewer runs than min_runs
+before {'ambiguities': 5, 'assumptions': 0, 'questions': 0} after {'ambiguities': 5, 'assumptions': 5, 'questions': 5}
+ok first-draft checks go from 5/15 to 15/15
+ok before/after per criterion as in the article
+ok no criterion got worse
