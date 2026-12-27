@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/github-actions-runners-k3s-arc-terraform",
+  "test": "github-actions-runners-k3s-arc-terraform",
+  "run": 1,
+  "passed": true,
+  "checks": 22,
+  "finishedAt": "2026-12-27T06:11:24.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/39585650a080/articles/github-actions-runners-k3s-arc-terraform",
+  "command": "python3 test.py"
+}
