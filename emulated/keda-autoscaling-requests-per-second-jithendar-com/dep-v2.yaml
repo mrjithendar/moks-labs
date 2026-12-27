@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jithendar-com
+  namespace: jithendar
+spec:
+  selector:
+    matchLabels:
+      app: jithendar-com
+  template:
+    metadata:
+      labels:
+        app: jithendar-com
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          resources:
+            requests:
+              cpu: 250m
+              memory: 64Mi
