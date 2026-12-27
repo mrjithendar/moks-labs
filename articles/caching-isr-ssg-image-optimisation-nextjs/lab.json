@@ -1,0 +1,19 @@
+{
+  "id": "caching-isr-ssg-image-optimisation-nextjs",
+  "title": "Next.js ISR cache handler with a generation counter, and the article's numbers",
+  "articles": [
+    "caching-isr-ssg-image-optimisation-nextjs"
+  ],
+  "needs": [
+    "node"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "node",
+      "test.mjs"
+    ]
+  ]
+}
