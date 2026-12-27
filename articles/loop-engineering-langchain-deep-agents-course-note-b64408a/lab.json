@@ -1,0 +1,19 @@
+{
+  "id": "loop-engineering-langchain-deep-agents-course-note-b64408a",
+  "title": "Four agent loops in plain Python: turn cap, graders, event handler and analyst",
+  "articles": [
+    "loop-engineering-langchain-deep-agents-course-notes"
+  ],
+  "needs": [
+    "python3"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
