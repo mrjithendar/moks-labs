@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/15-essential-kubernetes-tools-devops-engineers-2026-part-1",
+  "test": "15-essential-kubernetes-tools-devops-engineers-202-84acdf2",
+  "run": 1,
+  "passed": true,
+  "checks": 11,
+  "finishedAt": "2026-12-27T06:42:20.000Z",
+  "milliseconds": 7000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/e0878a27e00e/articles/15-essential-kubernetes-tools-devops-engineers-202-84acdf2",
+  "command": "python3 test.py"
+}
