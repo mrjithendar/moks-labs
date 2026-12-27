@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/kubernetes-node-out-of-memory-postmortem-mk4",
+  "test": "kubernetes-node-out-of-memory-postmortem-mk4",
+  "run": 1,
+  "passed": true,
+  "checks": 4,
+  "finishedAt": "2026-12-27T05:59:42.000Z",
+  "milliseconds": 27000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/9bcaa77e4085/emulated/kubernetes-node-out-of-memory-postmortem-mk4",
+  "command": "python3 steps.py"
+}
