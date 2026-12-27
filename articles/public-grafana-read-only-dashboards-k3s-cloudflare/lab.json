@@ -1,0 +1,20 @@
+{
+  "id": "public-grafana-read-only-dashboards-k3s-cloudflare",
+  "title": "PromQL panel queries from a public Grafana tour, run with promtool unit tests",
+  "articles": [
+    "public-grafana-read-only-dashboards-k3s-cloudflare"
+  ],
+  "needs": [
+    "python3",
+    "promtool"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "test.py"
+    ]
+  ]
+}
