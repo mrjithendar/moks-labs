@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/learning-terraform-real-project-tools-repository",
+  "test": "learning-terraform-real-project-tools-repository",
+  "run": 1,
+  "passed": true,
+  "checks": 57,
+  "finishedAt": "2026-12-27T07:03:31.000Z",
+  "milliseconds": 10000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/3cf56dfd34c1/articles/learning-terraform-real-project-tools-repository",
+  "command": "python3 test.py"
+}
