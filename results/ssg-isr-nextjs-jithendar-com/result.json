@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/ssg-isr-nextjs-jithendar-com",
+  "test": "ssg-isr-nextjs-jithendar-com",
+  "run": 1,
+  "passed": true,
+  "checks": 15,
+  "finishedAt": "2026-12-27T06:38:14.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/196bdd4555d4/articles/ssg-isr-nextjs-jithendar-com",
+  "command": "node test.mjs"
+}
