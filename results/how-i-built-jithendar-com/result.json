@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/how-i-built-jithendar-com",
+  "test": "how-i-built-jithendar-com",
+  "run": 1,
+  "passed": true,
+  "checks": 4,
+  "finishedAt": "2026-12-28T01:33:34.000Z",
+  "milliseconds": 66000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/6594995e5cae/emulated/how-i-built-jithendar-com",
+  "command": "python3 steps.py"
+}
