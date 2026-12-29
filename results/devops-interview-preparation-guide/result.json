@@ -1,15 +1,15 @@
 {
   "article": "https://jithendar.com/blog/devops-interview-preparation-guide",
   "test": "devops-interview-preparation-guide",
-  "run": 1,
+  "run": 2,
   "passed": true,
   "checks": 19,
-  "finishedAt": "2026-12-27T06:44:16.000Z",
-  "milliseconds": 1000,
+  "finishedAt": "2026-12-29T03:09:58.000Z",
+  "milliseconds": 4000,
   "system": "Ubuntu 24.04",
   "tools": {
     "python3": "3.12.3"
   },
-  "code": "https://github.com/mrjithendar/moks-labs/tree/d8b2f2f8763a/articles/devops-interview-preparation-guide",
+  "code": "https://github.com/mrjithendar/moks-labs/tree/b646e9044623/articles/devops-interview-preparation-guide",
   "command": "python3 test.py"
 }
