@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/kubectl-apply-succeeded-but-the-app-is-down-verify-the-rollout-in-your-pipeline",
+  "test": "kubectl-apply-succeeded-but-the-app-is-down-verify-3266bab",
+  "run": 4,
+  "passed": true,
+  "checks": 11,
+  "finishedAt": "2026-12-30T16:36:57.000Z",
+  "milliseconds": 65000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/4f6e3e15add3/emulated/kubectl-apply-succeeded-but-the-app-is-down-verify-3266bab",
+  "command": "python3 steps.py"
+}
