@@ -1,11 +1,11 @@
 {
   "article": "https://jithendar.com/blog/review-ai-generated-kubernetes-manifests-the-checks-to-run-before-they-reach-a",
   "test": "review-ai-generated-kubernetes-manifests-the-check-b91d336",
-  "run": 4,
+  "run": 5,
   "passed": true,
   "checks": 9,
-  "finishedAt": "2026-12-30T16:40:39.000Z",
-  "milliseconds": 41000,
+  "finishedAt": "2026-12-30T16:43:26.000Z",
+  "milliseconds": 42000,
   "system": "Ubuntu 24.04",
   "tools": {
     "python3": "3.12.3"

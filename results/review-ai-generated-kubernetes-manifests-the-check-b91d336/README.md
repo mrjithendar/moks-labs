@@ -1,14 +1,14 @@
 # Server-side dry run, strict field validation and Pod Security admission for generated manifests, on an emulated Kubernetes
 
-**9 checks passed** in run 4.
+**9 checks passed** in run 5.
 
 | | |
 | --- | --- |
 | Article | [Review AI-generated Kubernetes manifests: the checks to run before they reach a cluster](https://jithendar.com/blog/review-ai-generated-kubernetes-manifests-the-checks-to-run-before-they-reach-a) |
 | Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/4f6e3e15add3/emulated/review-ai-generated-kubernetes-manifests-the-check-b91d336) |
-| Finished | 2026-12-30 16:40:39 UTC |
+| Finished | 2026-12-30 16:43:26 UTC |
 | Ran on | Ubuntu 24.04 |
-| Took | 41.0 s |
+| Took | 42.0 s |
 | Tools | python3 3.12.3 |
 
 ## Command and output
@@ -39,13 +39,13 @@ ok      article  client dry run only prints what would be sent
         | RollingUpdate
 ok      article  the server dry run returns defaulted fields the manifest never set
         $ kubectl apply --dry-run=server -f deploy.yaml -o 'jsonpath={.metadata.uid}'
-        | 7d40b5b1-087d-45b1-804b-41c1b87a184b
+        | 081920d3-d5b4-4596-a3f1-32096ca661e9
         keep the uid shown by the dry run
         $ kubectl apply -f deploy.yaml
         | deployment.apps/web created
         apply for real
         $ kubectl get deployment web -o 'jsonpath={.metadata.uid}'
-        | 1bca7f37-e5a7-4e09-8b68-ab9ba24b170c
+        | 610a3fa1-56c1-421c-bf0b-1280b0cb53da
 ok      article  the real object has a different uid than the dry run showed
         $ kubectl apply --dry-run=server -f latest.yaml -n psa-restricted
         | Error from server (Forbidden): error when creating "latest.yaml": pods "latest" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false  ...
