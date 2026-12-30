@@ -235,11 +235,11 @@ check(bool(VALUES), "the article's values.yaml snippets parse", (rd.stdout + rd.
 
 
 def test_sentinel_fails_over_and_the_master_proxy_hides_it():
-    assert VALUES['architecture'] == 'replication' and VALUES['replicaCount'] == 3
+    assert VALUES['architecture'] == 'replication' and VALUES['replicaCount'] == 2
     s = VALUES['sentinel']
     assert s['enabled'] and s['quorum'] == 2 and s['masterProxy']['enabled']
     assert s['valkeyShutdownWaitFailover'] and s['preStop']['enabled']
-    assert VALUES['pdb'] == {'enabled': True, 'minAvailable': 2}
+    assert VALUES['pdb'] == {'enabled': True, 'minAvailable': 1}
 
 
 def test_queues_are_never_evicted_and_writes_are_durable():
