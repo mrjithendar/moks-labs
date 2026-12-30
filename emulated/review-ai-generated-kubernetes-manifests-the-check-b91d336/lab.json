@@ -1,0 +1,20 @@
+{
+  "id": "review-ai-generated-kubernetes-manifests-the-check-b91d336",
+  "title": "Server-side dry run, strict field validation and Pod Security admission for generated manifests, on an emulated Kubernetes",
+  "articles": [
+    "review-ai-generated-kubernetes-manifests-the-checks-to-run-before-they-reach-a"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
