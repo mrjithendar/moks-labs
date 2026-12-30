@@ -1,7 +1,7 @@
 {
-  "id": "python-decorators-explained-real-code",
+  "id": "python-decorators-explained",
   "title": "Python decorators: the article's examples, and what order, caching and async functions do to them",
-  "articles": ["python-decorators-explained-real-code"],
+  "articles": ["python-decorators-explained"],
   "needs": ["python3"],
   "minutes": 1,
   "timeout_minutes": 5,

@@ -1,8 +1,8 @@
 # Python decorators: the article's examples, and what order, caching and async functions do to them
 
-A small test for the article [Python decorators explained](https://jithendar.com/blog/python-decorators-explained-real-code).
+A small test for the article [Python decorators explained](https://jithendar.com/blog/python-decorators-explained).
 
-It runs the article's six examples from [examples.md](examples.md) and compares what they print with the output that the
+It runs the article's seven examples from [examples.md](examples.md) and compares what they print with the output that the
 article shows. Then it checks the statements around them:
 
 - the decorator runs once, when the function is defined, and the wrapper runs on every call

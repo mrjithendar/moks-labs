@@ -24,9 +24,9 @@ print("python", sys.version.split()[0])
 
 # ---- the examples print what the article shows
 examples = re.findall(r"```python\n# (\w+\.py)\n(.*?)```\n\n```text\n(.*?)```", (HERE / "examples.md").read_text(), re.S)
-check("examples.md has the six examples", len(examples) == 6, [e[0] for e in examples])
+check("examples.md has the seven examples", len(examples) == 7, [e[0] for e in examples])
 for name, code, expected in examples:
-    if name == "timed_stage.py" and KEEPS_OPEN:
+    if name == "timed_async.py" and KEEPS_OPEN:
         expected = expected.replace("as a decorator: 0.0 s", "as a decorator: 0.2 s")
     with tempfile.TemporaryDirectory() as folder:
         (Path(folder) / name).write_text(code)
@@ -64,7 +64,7 @@ def tool(func):
     return func
 
 
-def guarded(scope):
+def protected(scope):
     def deco(func):
         @functools.wraps(func)
         def wrapper():
@@ -73,7 +73,7 @@ def guarded(scope):
     return deco
 
 
-@guarded("posts:read")
+@protected("posts:read")
 @tool
 def list_users():
     return "all my users"
@@ -81,7 +81,7 @@ def list_users():
 
 check("guard on top: the client's list holds the function without the check", offered["list_users"]() == "all my users", offered["list_users"]())
 check("guard on top: the function's own name is refused, so a direct call hides the mistake", list_users() == "refused: needs posts:read", list_users())
-passed = guarded(list_users)
+passed = protected(list_users)
 check("a decorator with arguments, used without brackets, takes the function as its argument", passed.__name__ == "deco", passed)
 
 
@@ -123,21 +123,21 @@ seen = {}
 
 
 @contextmanager
-def stage(name):
-    started = time.perf_counter()
+def timer(label):
+    begin = time.monotonic()
     try:
         yield
     finally:
-        seen[name] = time.perf_counter() - started
+        seen[label] = time.monotonic() - begin
 
 
-@stage("decorator")
+@timer("decorator")
 async def as_decorator():
     await asyncio.sleep(0.2)
 
 
 async def with_block():
-    with stage("with"):
+    with timer("with"):
         await asyncio.sleep(0.2)
 
 

@@ -72,6 +72,56 @@ list_pages (limit: int = 10) The newest pages.
 ```
 
 ```python
+# count_every_call.py
+import functools
+from collections import Counter
+
+ALLOWED = {"asha": {"read"}, "guest": set()}
+calls = Counter()
+
+
+def needs(permission):
+    def decorate(func):
+        @functools.wraps(func)
+        def checked(user, *args):
+            outcome = "error"
+            try:
+                if permission not in ALLOWED[user]:
+                    outcome = "refused"
+                    return f"{user} may not {permission}"
+                answer = func(user, *args)
+                outcome = "done"
+                return answer
+            finally:
+                calls[outcome] += 1
+        return checked
+    return decorate
+
+
+@needs("read")
+def report(user, day):
+    if day == "Sunday":
+        raise ValueError("there is no report on Sunday")
+    return f"the report for {day}"
+
+
+print(report("asha", "Monday"))
+print(report("guest", "Monday"))
+try:
+    report("asha", "Sunday")
+except ValueError as error:
+    print("ValueError:", error)
+print(dict(calls))
+```
+
+```text
+the report for Monday
+guest may not read
+ValueError: there is no report on Sunday
+{'done': 1, 'refused': 1, 'error': 1}
+```
+
+```python
 # order_matters.py
 import functools
 
@@ -84,7 +134,7 @@ def tool(func):
     return func
 
 
-def guarded(scope):
+def protected(scope):
     def deco(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -96,12 +146,12 @@ def guarded(scope):
 
 
 @tool
-@guarded("posts:read")
+@protected("posts:read")
 def list_drafts():
     return "all my drafts"
 
 
-@guarded("posts:read")
+@protected("posts:read")
 @tool
 def list_users():
     return "all my users"
@@ -165,20 +215,20 @@ from functools import lru_cache
 
 
 @lru_cache
-def get_settings():
+def load_settings():
     print("reading the settings")
     return {"model": os.environ["DEMO_MODEL"]}
 
 
 os.environ["DEMO_MODEL"] = "small"
-print(get_settings()["model"])
-print(get_settings()["model"])
+print(load_settings()["model"])
+print(load_settings()["model"])
 
 os.environ["DEMO_MODEL"] = "large"
-print(get_settings()["model"])
+print(load_settings()["model"])
 
-get_settings.cache_clear()
-print(get_settings()["model"])
+load_settings.cache_clear()
+print(load_settings()["model"])
 ```
 
 ```text
@@ -191,40 +241,39 @@ large
 ```
 
 ```python
-# timed_stage.py
+# timed_async.py
 import asyncio
 import time
 from contextlib import contextmanager
 
 
 @contextmanager
-def stage(name):
-    started = time.perf_counter()
+def timer(label):
+    begin = time.monotonic()
     try:
         yield
     finally:
-        seconds = time.perf_counter() - started
-        print(f"{name}: {seconds:.1f} s")
+        print(f"{label}: {time.monotonic() - begin:.1f} s")
 
 
-@stage("sync function, as a decorator")
-def write():
+@timer("sync function, as a decorator")
+def save():
     time.sleep(0.2)
 
 
-@stage("async function, as a decorator")
-async def embed():
+@timer("async function, as a decorator")
+async def fetch():
     await asyncio.sleep(0.2)
 
 
-async def embed_with():
-    with stage("async function, using with"):
+async def fetch_with():
+    with timer("async function, using with"):
         await asyncio.sleep(0.2)
 
 
-write()
-asyncio.run(embed())
-asyncio.run(embed_with())
+save()
+asyncio.run(fetch())
+asyncio.run(fetch_with())
 ```
 
 ```text
