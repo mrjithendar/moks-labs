@@ -11,3 +11,10 @@ metadata:
   name: psa-warn
   labels:
     pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: psa-restricted
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
