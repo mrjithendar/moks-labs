@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 10
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+      annotations:
+        lab.example.com/outcome: never-ready
+    spec:
+      containers:
+      - name: web
+        image: nginx:does-not-exist
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
