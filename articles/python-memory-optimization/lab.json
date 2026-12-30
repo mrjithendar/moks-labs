@@ -1,0 +1,10 @@
+{
+  "id": "python-memory-optimization",
+  "title": "Python memory: generators, slots, arrays, shared text, views, caches, cycles and memory that stays",
+  "articles": ["python-memory-optimization"],
+  "needs": ["python3"],
+  "minutes": 1,
+  "timeout_minutes": 5,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}
