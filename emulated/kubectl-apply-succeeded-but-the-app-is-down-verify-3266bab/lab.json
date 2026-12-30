@@ -1,0 +1,20 @@
+{
+  "id": "kubectl-apply-succeeded-but-the-app-is-down-verify-3266bab",
+  "title": "Verify a Deployment rollout after kubectl apply: rollout status gate, progress deadline and undo, on an emulated Kubernetes",
+  "articles": [
+    "kubectl-apply-succeeded-but-the-app-is-down-verify-the-rollout-in-your-pipeline"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
