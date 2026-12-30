@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/valkey-redis-sentinel-minikube-terraform",
+  "test": "valkey-redis-sentinel-minikube-terraform",
+  "run": 4,
+  "passed": true,
+  "checks": 17,
+  "finishedAt": "2026-12-30T07:09:07.000Z",
+  "milliseconds": 4000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/97d317d55f55/articles/valkey-redis-sentinel-minikube-terraform",
+  "command": "python3 test.py"
+}
