@@ -1,0 +1,10 @@
+{
+  "id": "python-error-handling",
+  "title": "Python error handling: causes, retries, a circuit breaker, timeouts, cancelling and clean-up",
+  "articles": ["python-error-handling"],
+  "needs": ["python3"],
+  "minutes": 1,
+  "timeout_minutes": 5,
+  "min_free_gb": 1,
+  "run": [["python3", "test.py"]]
+}
