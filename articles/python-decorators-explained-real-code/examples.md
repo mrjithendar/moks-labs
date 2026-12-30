@@ -118,29 +118,22 @@ list_users: all my users
 
 ```python
 # one_decorator.py
-class Tools:
+class Catalogue:
     def __init__(self):
-        self.functions = {}
-        self.scopes = {}
+        self.entries = {}
 
     def __call__(self, scope):
-        def deco(func):
-            name = func.__name__
-            if name in self.functions:
-                raise RuntimeError(f"two tools are named {name}")
-            self.functions[name] = func
-            self.scopes[name] = scope
+        def add(func):
+            self.entries[func.__name__] = (func, scope)
             return func
-        return deco
+        return add
 
     def call(self, name, have):
-        need = self.scopes[name]
-        if need not in have:
-            return f"refused: needs {need}"
-        return self.functions[name]()
+        func, need = self.entries[name]
+        return func() if need in have else f"refused: needs {need}"
 
 
-tool = Tools()
+tool = Catalogue()
 
 
 @tool("posts:read")
@@ -162,7 +155,7 @@ except TypeError as error:
 ```text
 refused: needs posts:read
 all my drafts
-TypeError: Tools.__call__() missing 1 required positional argument: 'scope'
+TypeError: Catalogue.__call__() missing 1 required positional argument: 'scope'
 ```
 
 ```python
