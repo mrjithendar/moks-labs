@@ -1,14 +1,14 @@
 # Python decorators: the article's examples, and what order, caching and async functions do to them
 
-**19 checks passed** in run 1.
+**19 checks passed** in run 2.
 
 | | |
 | --- | --- |
 | Article | [Python decorators explained, with the ones I use every day](https://jithendar.com/blog/python-decorators-explained) |
-| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/97d317d55f55/articles/python-decorators-explained) |
-| Finished | 2026-12-30 07:13:55 UTC |
+| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/4f6e3e15add3/articles/python-decorators-explained) |
+| Finished | 2026-12-31 03:17:57 UTC |
 | Ran on | Ubuntu 24.04 |
-| Took | 2.0 s |
+| Took | 3.0 s |
 | Tools | python3 3.12.3 |
 
 ## Command and output

@@ -1,15 +1,15 @@
 {
   "article": "https://jithendar.com/blog/python-decorators-explained",
   "test": "python-decorators-explained",
-  "run": 1,
+  "run": 2,
   "passed": true,
   "checks": 19,
-  "finishedAt": "2026-12-30T07:13:55.000Z",
-  "milliseconds": 2000,
+  "finishedAt": "2026-12-31T03:17:57.000Z",
+  "milliseconds": 3000,
   "system": "Ubuntu 24.04",
   "tools": {
     "python3": "3.12.3"
   },
-  "code": "https://github.com/mrjithendar/moks-labs/tree/97d317d55f55/articles/python-decorators-explained",
+  "code": "https://github.com/mrjithendar/moks-labs/tree/4f6e3e15add3/articles/python-decorators-explained",
   "command": "python3 test.py"
 }
