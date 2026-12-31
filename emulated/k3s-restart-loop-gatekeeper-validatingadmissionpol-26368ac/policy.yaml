@@ -1,0 +1,50 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sPSPHostFilesystem
+metadata:
+  name: host-filesystem
+spec: {}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: gatekeeper-k8spsphostfilesystem
+spec:
+  failurePolicy: Fail
+  paramKind:
+    apiVersion: constraints.gatekeeper.sh/v1beta1
+    kind: K8sPSPHostFilesystem
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: admission.gatekeeper.sh/ignore
+          operator: DoesNotExist
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - gatekeeper-system
+    resourceRules:
+      - apiGroups:
+          - "*"
+        apiVersions:
+          - "*"
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - "*"
+        scope: "*"
+  validations:
+    - expression: '!has(object.spec) || !has(object.spec.volumes) || object.spec.volumes.all(v, !has(v.hostPath))'
+      message: hostPath volumes are not allowed
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: gatekeeper-k8spsphostfilesystem
+spec:
+  policyName: gatekeeper-k8spsphostfilesystem
+  validationActions:
+    - Deny
+  paramRef:
+    name: host-filesystem
+    parameterNotFoundAction: Deny

@@ -1,0 +1,70 @@
+{
+  "nodes": 1,
+  "steps": [
+    {
+      "say": "create the shop namespace and the custom resource definition the policy's paramKind points at",
+      "run": ["kubectl", "apply", "-f", "setup.yaml"],
+      "within": 30,
+      "expect": {"contains": ["namespace/shop created", "customresourcedefinition.apiextensions.k8s.io/k8spsphostfilesystems.constraints.gatekeeper.sh created"]}
+    },
+    {
+      "say": "create the Gatekeeper-style constraint, the ValidatingAdmissionPolicy and its binding",
+      "run": ["kubectl", "apply", "-f", "policy.yaml"],
+      "within": 30,
+      "expect": {"contains": ["host-filesystem created", "gatekeeper-k8spsphostfilesystem created"]}
+    },
+    {
+      "say": "wait until the binding is stored",
+      "run": ["kubectl", "get", "validatingadmissionpolicybinding", "gatekeeper-k8spsphostfilesystem", "-o", "jsonpath={.metadata.name}"],
+      "within": 20,
+      "expect": {"equals": "gatekeeper-k8spsphostfilesystem"}
+    },
+    {
+      "say": "with the constraint's resource type present, the policy refuses the Pod with a hostPath volume but allows the plain Pod",
+      "kind": "article",
+      "run": ["kubectl", "apply", "-f", "pods.yaml"],
+      "within": 30,
+      "expect": {"exit": 1, "contains": ["pod/plain-pod", "gatekeeper-k8spsphostfilesystem", "hostPath volumes are not allowed"]}
+    },
+    {
+      "say": "delete the custom resource definition the paramKind points at",
+      "run": ["kubectl", "delete", "crd", "k8spsphostfilesystems.constraints.gatekeeper.sh"],
+      "within": 30,
+      "expect": {"contains": ["k8spsphostfilesystems.constraints.gatekeeper.sh", "deleted"]}
+    },
+    {
+      "say": "wait until the custom resource definition is fully gone",
+      "run": ["kubectl", "get", "crd", "k8spsphostfilesystems.constraints.gatekeeper.sh"],
+      "within": 30,
+      "expect": {"exit": 1, "contains": ["NotFound"]}
+    },
+    {
+      "say": "with the paramKind's resource type gone, the policy fails to configure and refuses every matched write: creating the ConfigMap is denied, naming the policy and the paramKind",
+      "kind": "article",
+      "run": ["kubectl", "apply", "-f", "cm.yaml"],
+      "within": 30,
+      "expect": {"exit": 1, "contains": ["gatekeeper-k8spsphostfilesystem", "paramKind"]}
+    },
+    {
+      "say": "cluster-scoped objects match the policy although its only narrowing is a namespaceSelector: labelling Node worker-1 is denied",
+      "kind": "article",
+      "run": ["kubectl", "label", "node", "worker-1", "lab.example.com/check=blocked"],
+      "within": 30,
+      "expect": {"exit": 1, "contains": ["gatekeeper-k8spsphostfilesystem", "paramKind"]}
+    },
+    {
+      "say": "creating another CustomResourceDefinition is denied the same way",
+      "kind": "article",
+      "run": ["kubectl", "apply", "-f", "crd2.yaml"],
+      "within": 30,
+      "expect": {"exit": 1, "contains": ["gatekeeper-k8spsphostfilesystem", "paramKind"]}
+    },
+    {
+      "say": "the Pod admitted while the policy still worked keeps running although every write is refused",
+      "kind": "article",
+      "run": ["kubectl", "get", "pod", "plain-pod", "-n", "shop", "-o", "custom-columns=NAME:.metadata.name,PHASE:.status.phase"],
+      "within": 30,
+      "expect": {"contains": ["plain-pod", "Running"]}
+    }
+  ]
+}

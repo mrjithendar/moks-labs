@@ -1,0 +1,20 @@
+{
+  "id": "k3s-restart-loop-gatekeeper-validatingadmissionpol-26368ac",
+  "title": "A failurePolicy Fail ValidatingAdmissionPolicy with a CRD paramKind denies every write when the CRD is gone, on an emulated Kubernetes",
+  "articles": [
+    "k3s-restart-loop-gatekeeper-validatingadmissionpolicy-postmortem"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
