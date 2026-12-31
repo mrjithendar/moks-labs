@@ -30,7 +30,7 @@
       "expect": {"equals": "256Mi"}
     },
     {
-      "say": "pods for the Burstable, BestEffort and CPU-request cases are applied",
+      "say": "pods for the Burstable, BestEffort and capacity cases are applied",
       "run": ["kubectl", "apply", "-f", "others.yaml"],
       "expect": {"exit": 0}
     },
@@ -50,7 +50,12 @@
       "say": "the custom-columns command prints one row per Pod with the QoS class in the second column",
       "kind": "article",
       "run": ["kubectl", "get", "pods", "-o", "custom-columns=NAME:.metadata.name,QOS:.status.qosClass"],
-      "expect": {"contains": ["guaranteed-example", "limits-only", "burstable-example", "besteffort-example", "Guaranteed", "Burstable", "BestEffort"]}
+      "expect": {"contains": ["guaranteed-example", "limits-only", "burstable-example", "besteffort-example", "fill-a", "fill-b", "Guaranteed", "Burstable", "BestEffort"]}
+    },
+    {
+      "say": "both 1000m fill pods are placed before the last Pod is applied",
+      "run": ["kubectl", "wait", "--for=condition=PodScheduled", "pod/fill-a", "pod/fill-b", "--timeout=60s"],
+      "expect": {"exit": 0}
     },
     {
       "say": "a Pod whose CPU request does not fit next to the declared requests already placed is applied",

@@ -23,23 +23,23 @@ spec:
 apiVersion: v1
 kind: Pod
 metadata:
-  name: big-a
+  name: fill-a
 spec:
   containers:
     - name: app
       image: registry.example.com/app:1.0.0
       resources:
         requests:
-          cpu: "1500m"
+          cpu: "1000m"
 ---
 apiVersion: v1
 kind: Pod
 metadata:
-  name: big-b
+  name: fill-b
 spec:
   containers:
     - name: app
       image: registry.example.com/app:1.0.0
       resources:
         requests:
-          cpu: "1500m"
+          cpu: "1000m"

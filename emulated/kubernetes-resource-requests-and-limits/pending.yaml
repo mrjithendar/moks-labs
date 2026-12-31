@@ -8,4 +8,4 @@ spec:
       image: registry.example.com/app:1.0.0
       resources:
         requests:
-          cpu: 600m
+          cpu: 1500m
