@@ -134,7 +134,7 @@
       "kind": "article",
       "run": ["kubectl", "rollout", "status", "deployment/web"],
       "within": 90,
-      "expect": {"exit": 1, "contains": ["Waiting for rollout to finish", "exceeded its progress deadline"]}
+      "expect": {"exit": 1, "contains": ["Waiting for deployment", "rollout to finish", "exceeded its progress deadline"]}
     },
     {
       "say": "the Deployment's conditions show Progressing with status False and reason ProgressDeadlineExceeded",
