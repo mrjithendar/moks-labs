@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/pods-still-running-the-old-configmap-checksum-annotations-hashed-names-or-a",
+  "test": "pods-still-running-the-old-configmap-checksum-anno-132352e",
+  "run": 1,
+  "passed": true,
+  "checks": 7,
+  "finishedAt": "2026-12-31T04:03:11.000Z",
+  "milliseconds": 46000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/1762dae649db/emulated/pods-still-running-the-old-configmap-checksum-anno-132352e",
+  "command": "python3 steps.py"
+}
