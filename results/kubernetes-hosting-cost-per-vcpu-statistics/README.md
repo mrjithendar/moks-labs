@@ -1,12 +1,12 @@
 # Check the arithmetic in the Kubernetes hosting cost per vCPU and GB article
 
-**67 checks passed** in run 2.
+**67 checks passed** in run 3.
 
 | | |
 | --- | --- |
 | Article | [Kubernetes Hosting Cost in 2026: Price per vCPU and per GB Compared](https://jithendar.com/blog/kubernetes-hosting-cost-per-vcpu-statistics) |
-| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/cc2b380db99f/articles/kubernetes-hosting-cost-per-vcpu-statistics) |
-| Finished | 2026-12-26 07:12:58 UTC |
+| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/c107af7f3786/articles/kubernetes-hosting-cost-per-vcpu-statistics) |
+| Finished | 2026-12-31 12:58:30 UTC |
 | Ran on | Ubuntu 24.04 |
 | Took | 1.0 s |
 | Tools | python3 3.12.3 |
