@@ -1,0 +1,20 @@
+{
+  "id": "sso-for-a-self-hosted-k3s-cluster-choosing-between-fb5f1c1",
+  "title": "Group-prefix RBAC mapping and the impersonation can-i check for OIDC groups, on an emulated Kubernetes",
+  "articles": [
+    "sso-for-a-self-hosted-k3s-cluster-choosing-between-dex-pinniped-keycloak-and"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 2,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
