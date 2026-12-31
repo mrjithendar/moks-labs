@@ -43,5 +43,8 @@ metadata:
   name: gatekeeper-k8spsphostfilesystem
 spec:
   policyName: gatekeeper-k8spsphostfilesystem
+  validationActions:
+    - Deny
   paramRef:
     name: host-filesystem
+    parameterNotFoundAction: Deny
