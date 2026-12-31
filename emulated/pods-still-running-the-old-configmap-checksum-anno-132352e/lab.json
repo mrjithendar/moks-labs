@@ -1,0 +1,20 @@
+{
+  "id": "pods-still-running-the-old-configmap-checksum-anno-132352e",
+  "title": "Checksum annotation change rolls a Deployment; a ConfigMap-only change does not, on an emulated Kubernetes",
+  "articles": [
+    "pods-still-running-the-old-configmap-checksum-annotations-hashed-names-or-a"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}

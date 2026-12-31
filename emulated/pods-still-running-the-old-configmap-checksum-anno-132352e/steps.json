@@ -1,0 +1,84 @@
+{
+  "nodes": 2,
+  "steps": [
+    {
+      "say": "create the shop namespace",
+      "run": ["kubectl", "create", "namespace", "shop"]
+    },
+    {
+      "say": "apply the ConfigMap web-config with LOG_LEVEL=info",
+      "run": ["kubectl", "apply", "-f", "cm.yaml"],
+      "expect": {"contains": ["created"]}
+    },
+    {
+      "say": "apply the Deployment web, two replicas consuming the ConfigMap through envFrom, with the old checksum annotation",
+      "run": ["kubectl", "apply", "-f", "deploy-old.yaml"],
+      "expect": {"contains": ["created"]}
+    },
+    {
+      "say": "wait until both web pods are available",
+      "run": ["kubectl", "wait", "deployment/web", "--for=condition=Available", "-n", "shop", "--timeout=120s"],
+      "within": 90
+    },
+    {
+      "say": "an envFrom configMapRef entry marks web as an env-var consumer, the case where a config change needs a pod restart",
+      "kind": "article",
+      "run": ["kubectl", "get", "deploy", "web", "-n", "shop", "-o", "jsonpath={.spec.template.spec.containers[0].envFrom}"],
+      "expect": {"contains": ["web-config"]}
+    },
+    {
+      "say": "record the pod names of the old generation",
+      "run": ["kubectl", "get", "pods", "-n", "shop", "-l", "app=web", "-o", "jsonpath={.items[*].metadata.name}"],
+      "keep": "oldpods"
+    },
+    {
+      "say": "applying a changed checksum annotation is a pod template change, so the Deployment rolls",
+      "kind": "article",
+      "run": ["kubectl", "apply", "-f", "deploy-new.yaml"],
+      "expect": {"contains": ["configured"]}
+    },
+    {
+      "say": "rollout status reports the rollout of deployment/web succeeded",
+      "kind": "article",
+      "run": ["kubectl", "rollout", "status", "deployment/web", "-n", "shop"],
+      "within": 90,
+      "expect": {"contains": ["successfully rolled out"]}
+    },
+    {
+      "say": "the pods were replaced: the new pod names differ from the previous generation",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-n", "shop", "-l", "app=web", "-o", "jsonpath={.items[*].metadata.name}"],
+      "keep": "newpods",
+      "expect": {"differs_from": "oldpods"}
+    },
+    {
+      "say": "the new pods carry the new checksum annotation, different from the old one",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-n", "shop", "-l", "app=web", "-o", "custom-columns=ANN:.metadata.annotations"],
+      "expect": {"contains": ["checksum/config:60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752"]}
+    },
+    {
+      "say": "change only the ConfigMap data, not the pod template",
+      "run": ["kubectl", "patch", "configmap", "web-config", "-n", "shop", "-p", "{\"data\":{\"LOG_LEVEL\":\"debug\"}}"],
+      "expect": {"contains": ["patched"]}
+    },
+    {
+      "say": "the same web pods are still running after the ConfigMap change: changing the config alone rolls nothing",
+      "kind": "article",
+      "after": 10,
+      "run": ["kubectl", "get", "pods", "-n", "shop", "-l", "app=web", "-o", "jsonpath={.items[*].metadata.name}"],
+      "expect": {"same_as": "newpods"}
+    },
+    {
+      "say": "apply an immutable ConfigMap",
+      "run": ["kubectl", "apply", "-f", "cm-immutable.yaml"],
+      "expect": {"contains": ["created"]}
+    },
+    {
+      "say": "an immutable ConfigMap cannot be mutated, the API server refuses the changed data",
+      "kind": "article",
+      "run": ["kubectl", "apply", "-f", "cm-immutable-updated.yaml"],
+      "expect": {"exit": 1, "contains": ["immutable"]}
+    }
+  ]
+}
