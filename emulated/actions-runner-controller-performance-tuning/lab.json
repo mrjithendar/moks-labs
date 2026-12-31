@@ -1,0 +1,20 @@
+{
+  "id": "actions-runner-controller-performance-tuning",
+  "title": "ARC tuning claims about scheduler behavior, image pull policy defaults, pod priority and topology spread, on an emulated Kubernetes",
+  "articles": [
+    "actions-runner-controller-performance-tuning"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 4,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
