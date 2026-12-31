@@ -1,0 +1,20 @@
+{
+  "id": "guardrails-for-ai-coding-agents-on-my-kubernetes-p-c488514",
+  "title": "Read-only RBAC guardrails for a coding agent ServiceAccount, checked with kubectl auth can-i and a denied write, on an emulated Kubernetes",
+  "articles": [
+    "guardrails-for-ai-coding-agents-on-my-kubernetes-platform-why-approval-prompts"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 1,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
