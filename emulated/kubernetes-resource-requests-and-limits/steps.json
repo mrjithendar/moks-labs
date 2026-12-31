@@ -1,0 +1,75 @@
+{
+  "nodes": 2,
+  "steps": [
+    {
+      "say": "the article's example Pod manifest is applied",
+      "run": ["kubectl", "apply", "-f", "guaranteed.yaml"],
+      "expect": {"exit": 0}
+    },
+    {
+      "say": "a Pod whose only container has CPU and memory requests equal to its limits, all above zero, is QoS class Guaranteed",
+      "kind": "article",
+      "run": ["kubectl", "get", "pod", "guaranteed-example", "-o", "jsonpath={.status.qosClass}"],
+      "expect": {"equals": "Guaranteed"}
+    },
+    {
+      "say": "a Pod with only limits set is applied",
+      "run": ["kubectl", "apply", "-f", "limits-only.yaml"],
+      "expect": {"exit": 0}
+    },
+    {
+      "say": "when only a CPU limit is set and the request is left empty, Kubernetes uses the limit as the request",
+      "kind": "article",
+      "run": ["kubectl", "get", "pod", "limits-only", "-o", "jsonpath={.spec.containers[0].resources.requests.cpu}"],
+      "expect": {"equals": "500m"}
+    },
+    {
+      "say": "when only a memory limit is set and the request is left empty, Kubernetes uses the limit as the request",
+      "kind": "article",
+      "run": ["kubectl", "get", "pod", "limits-only", "-o", "jsonpath={.spec.containers[0].resources.requests.memory}"],
+      "expect": {"equals": "256Mi"}
+    },
+    {
+      "say": "pods for the Burstable, BestEffort and CPU-request cases are applied",
+      "run": ["kubectl", "apply", "-f", "others.yaml"],
+      "expect": {"exit": 0}
+    },
+    {
+      "say": "a Pod with a CPU request set but without equal requests and limits is QoS class Burstable",
+      "kind": "article",
+      "run": ["kubectl", "get", "pod", "burstable-example", "-o", "jsonpath={.status.qosClass}"],
+      "expect": {"equals": "Burstable"}
+    },
+    {
+      "say": "a Pod whose only container sets no request and no limit is QoS class BestEffort",
+      "kind": "article",
+      "run": ["kubectl", "get", "pod", "besteffort-example", "-o", "jsonpath={.status.qosClass}"],
+      "expect": {"equals": "BestEffort"}
+    },
+    {
+      "say": "the custom-columns command prints one row per Pod with the QoS class in the second column",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-o", "custom-columns=NAME:.metadata.name,QOS:.status.qosClass"],
+      "expect": {"contains": ["guaranteed-example", "limits-only", "burstable-example", "besteffort-example", "Guaranteed", "Burstable", "BestEffort"]}
+    },
+    {
+      "say": "a Pod whose CPU request does not fit next to the declared requests already placed is applied",
+      "run": ["kubectl", "apply", "-f", "pending.yaml"],
+      "expect": {"exit": 0}
+    },
+    {
+      "say": "the scheduler turns the Pod away even though the nodes are idle, because the capacity check sums declared requests, so the Pod stays Pending",
+      "kind": "article",
+      "run": ["kubectl", "get", "pod", "leftover", "-o", "jsonpath={.status.phase}"],
+      "expect": {"equals": "Pending"},
+      "within": 30
+    },
+    {
+      "say": "the scheduling failure is reported as insufficient cpu",
+      "kind": "article",
+      "run": ["kubectl", "describe", "pod", "leftover"],
+      "expect": {"contains": ["Insufficient cpu"]},
+      "within": 30
+    }
+  ]
+}
