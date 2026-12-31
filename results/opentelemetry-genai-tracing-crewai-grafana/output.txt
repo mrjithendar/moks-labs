@@ -1,0 +1,10 @@
+python 3.12.3
+ok      run_in_executor does not copy contextvars: the worker thread sees no current span
+ok      asyncio.to_thread copies the context into the worker thread
+ok      copy_context() + run_in_executor(None, ctx.run, crew.kickoff) carries the span into the worker
+ok      input_tokens includes cache-read and cache-write tokens
+ok      cache read/write counts are still recorded separately
+ok      a key-word filter (prompt/messages/response) drops gen_ai.response.model
+ok      the same filter drops gen_ai.input.messages
+ok      the other GenAI metadata keys survive the filter
+ok      the delete_matching_keys regex matches numbered gen_ai.prompt/completion keys only

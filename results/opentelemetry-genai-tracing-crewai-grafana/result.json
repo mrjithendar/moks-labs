@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/opentelemetry-genai-tracing-crewai-grafana",
+  "test": "opentelemetry-genai-tracing-crewai-grafana",
+  "run": 1,
+  "passed": true,
+  "checks": 9,
+  "finishedAt": "2026-12-26T05:44:17.000Z",
+  "milliseconds": 1000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/2bab7d5fb886/articles/opentelemetry-genai-tracing-crewai-grafana",
+  "command": "python3 test.py"
+}
