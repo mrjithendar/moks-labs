@@ -9,6 +9,7 @@ spec:
     selector:
       matchLabels:
         mix: "yes"
+    parameterNotFoundAction: Deny
   validationActions: ["Deny"]
   matchResources:
     namespaceSelector:
@@ -31,6 +32,7 @@ spec:
     selector:
       matchLabels:
         good: "yes"
+    parameterNotFoundAction: Deny
   validationActions: ["Deny"]
   matchResources:
     namespaceSelector:

@@ -6,9 +6,9 @@ Compares the commands and code of one article with what it says about them:
 - A VAP whose paramKind names a kind that does not exist counts as misconfigured, and its failurePolicy (the default Fail) rejects the matching writes
 - With one matching binding whose parameter passes the validation, the write is admitted
 - When several bindings match one VAP, each match is evaluated and all must pass, so one failing parameter rejects the write
-- When one binding matches several parameters, each match is evaluated and all must pass
+- When one binding matches several parameters, each match is evaluated and all must pass, so one failing parameter rejects the write
 - When every parameter a binding matches passes the validation, the write is admitted
-- A matchCondition that errors (with none false) still stops the policy: with the default Fail the request is rejected
+- A matchCondition that errors, with none false, still stops the policy: with the default failurePolicy Fail the request is rejected
 - With failurePolicy Ignore, an erroring matchCondition lets the request through
 - One false matchCondition skips the policy even if another condition errors, and the write is admitted
 

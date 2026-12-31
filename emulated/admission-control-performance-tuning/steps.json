@@ -29,8 +29,10 @@
     {"say": "re-apply the selector-based bindings to bring the matchCondition bindings back", "run": ["kubectl", "apply", "-f", "bindings-rest.yaml"]},
     {"say": "remove the multi-parameter binding again", "run": ["kubectl", "delete", "validatingadmissionpolicybinding", "multi-binding"]},
     {"say": "remove the good binding again", "run": ["kubectl", "delete", "validatingadmissionpolicybinding", "good-binding"]},
+    {"say": "the matchCondition bindings are back", "run": ["kubectl", "get", "validatingadmissionpolicybindings", "-o", "custom-columns=NAME:.metadata.name"], "expect": {"contains": ["mc-error-binding", "mc-false-binding"]}, "within": 30},
     {"say": "a matchCondition that errors (and none is false) still stops the policy: with the default failurePolicy Fail the request is rejected", "kind": "article", "run": ["kubectl", "create", "configmap", "cm-6", "-n", "test"], "expect": {"exit": 1}},
     {"say": "switch the policy to failurePolicy Ignore", "run": ["kubectl", "patch", "validatingadmissionpolicy", "mc-error", "--type=merge", "-p", "{\"spec\": {\"failurePolicy\": \"Ignore\"}}"]},
+    {"say": "the patched failurePolicy is stored", "run": ["kubectl", "get", "validatingadmissionpolicy", "mc-error", "-o", "jsonpath={.spec.failurePolicy}"], "expect": {"equals": "Ignore"}},
     {"say": "with failurePolicy Ignore, an erroring matchCondition lets the request through", "kind": "article", "run": ["kubectl", "create", "configmap", "cm-7", "-n", "test"], "expect": {"contains": ["cm-7"]}},
     {"say": "remove the binding of the erroring matchCondition policy", "run": ["kubectl", "delete", "validatingadmissionpolicybinding", "mc-error-binding"]},
     {"say": "one false matchCondition skips the policy even if another condition errors, and the write is admitted", "kind": "article", "run": ["kubectl", "create", "configmap", "cm-8", "-n", "test"], "expect": {"contains": ["cm-8"]}}

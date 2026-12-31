@@ -6,6 +6,9 @@ spec:
   policyName: misconfigured-param
   paramRef:
     name: no-such-param
+    # parameterNotFoundAction Allow: a rejection must come from the misconfigured
+    # paramKind, not from the missing parameter object
+    parameterNotFoundAction: Allow
   validationActions: ["Deny"]
   matchResources:
     namespaceSelector:
@@ -26,6 +29,7 @@ spec:
   paramRef:
     name: param-good
     namespace: params
+    parameterNotFoundAction: Deny
   validationActions: ["Deny"]
   matchResources:
     namespaceSelector:
