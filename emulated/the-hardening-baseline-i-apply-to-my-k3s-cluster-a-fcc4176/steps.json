@@ -10,7 +10,13 @@
     "expect": {"contains": ["serviceaccount/my-serviceaccount created", "clusterrolebinding.rbac.authorization.k8s.io/my-serviceaccount-view created"]}
   },
   {
-    "say": "with warn and audit set to restricted, a violating pod is still created and the user sees a warning",
+    "say": "the article labels the namespace warn and audit restricted",
+    "kind": "article",
+    "run": ["kubectl", "label", "--overwrite", "namespace", "my-namespace", "pod-security.kubernetes.io/warn=restricted", "pod-security.kubernetes.io/audit=restricted"],
+    "expect": {"contains": ["namespace/my-namespace labeled"]}
+  },
+  {
+    "say": "with warn and audit restricted a violating pod is still created and the user sees a warning",
     "kind": "article",
     "run": ["kubectl", "apply", "-f", "pod-bad.yaml"],
     "expect": {"contains": ["pod/bad-pod created", "Warning"]}
@@ -21,7 +27,7 @@
     "expect": {"contains": ["deleted"]}
   },
   {
-    "say": "move the namespace to enforce restricted",
+    "say": "the article moves the namespace to enforce restricted",
     "kind": "article",
     "run": ["kubectl", "label", "--overwrite", "namespace", "my-namespace", "pod-security.kubernetes.io/enforce=restricted"],
     "expect": {"contains": ["namespace/my-namespace labeled"]}
@@ -33,7 +39,7 @@
     "expect": {"exit": 1, "contains": ["Forbidden", "violates PodSecurity"]}
   },
   {
-    "say": "a Deployment whose template violates the standard is still accepted, with a warning",
+    "say": "a Deployment whose template violates the standard is still accepted, with a warning: warn checks workload resources, enforce only the pods they create",
     "kind": "article",
     "run": ["kubectl", "apply", "-f", "deploy-bad.yaml"],
     "expect": {"contains": ["deployment.apps/bad-deploy created", "Warning"]}
@@ -78,7 +84,7 @@
     "say": "the service account cannot create pods: RBAC says who may create pods, not what kind",
     "kind": "article",
     "run": ["kubectl", "auth", "can-i", "create", "pods", "--as", "system:serviceaccount:my-namespace:my-serviceaccount", "-n", "my-namespace"],
-    "expect": {"equals": "no"}
+    "expect": {"exit": 1, "equals": "no"}
   },
   {
     "say": "create two restricted-compliant pods, one with automountServiceAccountToken true in its own spec",
@@ -86,9 +92,9 @@
     "expect": {"contains": ["pod/quiet-pod created", "pod/token-pod created"]}
   },
   {
-    "say": "a pod of a service account with automountServiceAccountToken false gets no token by default",
+    "say": "the service account is stored with automountServiceAccountToken false, so its pods get no token by default",
     "kind": "article",
-    "run": ["kubectl", "get", "pod", "quiet-pod", "-n", "my-namespace", "-o", "jsonpath={.spec.automountServiceAccountToken}"],
+    "run": ["kubectl", "get", "serviceaccount", "my-serviceaccount", "-n", "my-namespace", "-o", "jsonpath={.automountServiceAccountToken}"],
     "expect": {"equals": "false"}
   },
   {
