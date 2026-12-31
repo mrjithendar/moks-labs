@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/guardrails-for-ai-coding-agents-on-my-kubernetes-platform-why-approval-prompts",
+  "test": "guardrails-for-ai-coding-agents-on-my-kubernetes-p-c488514",
+  "run": 1,
+  "passed": true,
+  "checks": 9,
+  "finishedAt": "2026-12-31T04:52:49.000Z",
+  "milliseconds": 20000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/23df2a194432/emulated/guardrails-for-ai-coding-agents-on-my-kubernetes-p-c488514",
+  "command": "python3 steps.py"
+}
