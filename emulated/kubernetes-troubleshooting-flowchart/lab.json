@@ -1,0 +1,20 @@
+{
+  "id": "kubernetes-troubleshooting-flowchart",
+  "title": "A Kubernetes troubleshooting chart's checks: refused pods, Pending pods and hidden broken rollouts, on an emulated Kubernetes",
+  "articles": [
+    "kubernetes-troubleshooting-flowchart"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
