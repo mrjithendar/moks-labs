@@ -1,0 +1,20 @@
+{
+  "id": "admission-control-performance-tuning",
+  "title": "ValidatingAdmissionPolicy failurePolicy, paramKind, multiple bindings and matchConditions, on an emulated Kubernetes",
+  "articles": [
+    "admission-control-performance-tuning"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}

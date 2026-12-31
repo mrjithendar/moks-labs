@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: param-good
+  namespace: params
+  labels:
+    mix: "yes"
+    good: "yes"
+data:
+  verdict: pass
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: param-bad
+  namespace: params
+  labels:
+    mix: "yes"
+data:
+  verdict: fail
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: param-good-2
+  namespace: params
+  labels:
+    good: "yes"
+data:
+  verdict: pass
