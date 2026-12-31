@@ -1,12 +1,12 @@
 # k3s hosting cost table: sums, EUR conversion, ratios and size claims
 
-**36 checks passed** in run 1.
+**36 checks passed** in run 2.
 
 | | |
 | --- | --- |
 | Article | [What My k3s Cluster Costs at Contabo, Hetzner, AWS and Others, and What the Move Taught Me](https://jithendar.com/blog/hetzner-to-contabo-k3s-cloud-cost-comparison) |
-| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/0814bf3d8b5e/articles/hetzner-to-contabo-k3s-cloud-cost-comparison) |
-| Finished | 2026-12-26 06:53:30 UTC |
+| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/c107af7f3786/articles/hetzner-to-contabo-k3s-cloud-cost-comparison) |
+| Finished | 2026-12-31 10:49:45 UTC |
 | Ran on | Ubuntu 24.04 |
 | Took | 1.0 s |
 | Tools | python3 3.12.3 |
