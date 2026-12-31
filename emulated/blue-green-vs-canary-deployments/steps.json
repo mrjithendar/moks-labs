@@ -1,0 +1,33 @@
+{
+  "nodes": 2,
+  "steps": [
+    {"say": "Create the Deployment nginx-deployment with three replicas and no strategy field", "run": ["kubectl", "apply", "-f", "deploy.yaml"], "expect": {"contains": ["created"]}},
+    {"say": "The article says RollingUpdate is the default strategy type, and the manifest sets none", "kind": "article", "run": ["kubectl", "get", "deployment", "nginx-deployment", "-o", "jsonpath={.spec.strategy.type}"], "within": 30, "expect": {"contains": ["RollingUpdate"]}},
+    {"say": "Wait for the initial rollout to complete", "run": ["kubectl", "wait", "--for=condition=Available", "deployment", "nginx-deployment", "--timeout=90s"], "expect": {"exit": 0}},
+    {"say": "Record the rollout history before any further change", "run": ["kubectl", "rollout", "history", "deployment/nginx-deployment"], "keep": "hist1", "expect": {"contains": ["REVISION"]}},
+    {"say": "Scale the Deployment to five replicas", "run": ["kubectl", "scale", "deployment", "nginx-deployment", "--replicas=5"], "expect": {"exit": 0}},
+    {"say": "The article says scaling does not trigger a rollout, so the history is unchanged", "kind": "article", "run": ["kubectl", "rollout", "history", "deployment/nginx-deployment"], "expect": {"same_as": "hist1"}},
+    {"say": "Scale the Deployment back to three replicas", "run": ["kubectl", "scale", "deployment", "nginx-deployment", "--replicas=3"], "expect": {"exit": 0}},
+    {"say": "Change the Pod template by setting a new image", "run": ["kubectl", "set", "image", "deployment/nginx-deployment", "nginx=nginx:1.26"], "expect": {"contains": ["image updated"]}},
+    {"say": "The article says a change to the Pod template triggers a rollout and creates a new revision", "kind": "article", "run": ["kubectl", "rollout", "history", "deployment/nginx-deployment"], "expect": {"contains": ["2"]}},
+    {"say": "Wait for the rollout of the new image to complete", "run": ["kubectl", "wait", "--for=condition=Available", "deployment", "nginx-deployment", "--timeout=90s"], "expect": {"exit": 0}},
+    {"say": "The article says the Deployment scales the new ReplicaSet up and the old one down", "kind": "article", "run": ["kubectl", "get", "replicasets", "-l", "app=nginx", "-o", "jsonpath={.items[*].spec.replicas}"], "within": 30, "expect": {"contains": ["3", "0"]}},
+    {"say": "Apply a second version whose pods never become ready, with maxUnavailable 0 so the old version keeps serving", "run": ["kubectl", "apply", "-f", "deploy-v2.yaml"], "expect": {"contains": ["configured"]}},
+    {"say": "The article says a rolling update runs several versions at the same time: the old ReplicaSet keeps its replicas and the new one is scaled up", "kind": "article", "run": ["kubectl", "get", "replicasets", "-l", "app=nginx", "-o", "jsonpath={.items[*].spec.replicas}"], "within": 30, "expect": {"contains": ["3", "1"]}},
+    {"say": "Pods of both versions run at the same time during the rolling update", "kind": "article", "run": ["kubectl", "get", "pods", "-l", "app=nginx", "-o", "jsonpath={.items[*].status.phase}"], "within": 30, "expect": {"contains": ["Running Running Running Running"]}},
+    {"say": "The article says Kubernetes takes no action on a stalled Deployment other than reporting the reason ProgressDeadlineExceeded", "kind": "article", "run": ["kubectl", "get", "deployment", "nginx-deployment", "-o", "jsonpath={.status.conditions[*].reason}"], "within": 90, "expect": {"contains": ["ProgressDeadlineExceeded"]}},
+    {"say": "The stalled Deployment keeps its old version serving: Kubernetes does not roll it back by itself", "kind": "article", "run": ["kubectl", "get", "replicasets", "-l", "app=nginx", "-o", "jsonpath={.items[*].spec.replicas}"], "within": 20, "expect": {"contains": ["3"]}},
+    {"say": "The article's native rollback, kubectl rollout undo, rolls the Deployment back", "kind": "article", "run": ["kubectl", "rollout", "undo", "deployment/nginx-deployment"], "expect": {"contains": ["rolled back"]}},
+    {"say": "Wait for the rollback to complete", "run": ["kubectl", "wait", "--for=condition=Available", "deployment", "nginx-deployment", "--timeout=90s"], "expect": {"exit": 0}},
+    {"say": "The article says each rollback updates the Deployment's revision, so the history now contains revision 4", "kind": "article", "run": ["kubectl", "rollout", "history", "deployment/nginx-deployment"], "expect": {"contains": ["4"]}},
+    {"say": "The rollback restored the previous version's image nginx:1.26", "kind": "article", "run": ["kubectl", "get", "deployment", "nginx-deployment", "-o", "jsonpath={.spec.template.spec.containers[0].image}"], "within": 20, "expect": {"contains": ["nginx:1.26"]}},
+    {"say": "The article's command kubectl rollout undo with --to-revision rolls back to a chosen revision", "kind": "article", "run": ["kubectl", "rollout", "undo", "deployment/nginx-deployment", "--to-revision=1"], "expect": {"contains": ["rolled back"]}},
+    {"say": "After --to-revision=1 the image is the one from revision 1, nginx:1.25", "kind": "article", "run": ["kubectl", "get", "deployment", "nginx-deployment", "-o", "jsonpath={.spec.template.spec.containers[0].image}"], "within": 20, "expect": {"contains": ["nginx:1.25"]}},
+    {"say": "Wait for the second rollback to complete", "run": ["kubectl", "wait", "--for=condition=Available", "deployment", "nginx-deployment", "--timeout=90s"], "expect": {"exit": 0}},
+    {"say": "The article's kubectl rollout pause pauses the Deployment", "kind": "article", "run": ["kubectl", "rollout", "pause", "deployment/nginx-deployment"], "expect": {"contains": ["paused"]}},
+    {"say": "The article says a paused Deployment cannot be rolled back until it is resumed, so undo fails", "kind": "article", "run": ["kubectl", "rollout", "undo", "deployment/nginx-deployment"], "expect": {"exit": 1, "contains": ["paused"]}},
+    {"say": "The article's kubectl rollout resume resumes the Deployment", "kind": "article", "run": ["kubectl", "rollout", "resume", "deployment/nginx-deployment"], "expect": {"contains": ["resumed"]}},
+    {"say": "After resuming, the Deployment can be rolled back again", "kind": "article", "run": ["kubectl", "rollout", "undo", "deployment/nginx-deployment"], "expect": {"contains": ["rolled back"]}},
+    {"say": "Wait for the third rollback to complete", "run": ["kubectl", "wait", "--for=condition=Available", "deployment", "nginx-deployment", "--timeout=90s"], "expect": {"exit": 0}}
+  ]
+}
