@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/python-memory-optimization",
+  "test": "python-memory-optimization",
+  "run": 1,
+  "passed": true,
+  "checks": 22,
+  "finishedAt": "2026-12-30T14:27:23.000Z",
+  "milliseconds": 6000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/4f6e3e15add3/articles/python-memory-optimization",
+  "command": "python3 test.py"
+}
