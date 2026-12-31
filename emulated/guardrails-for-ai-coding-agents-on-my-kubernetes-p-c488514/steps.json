@@ -1,0 +1,72 @@
+{
+  "nodes": 1,
+  "steps": [
+    {
+      "say": "create the demo namespace the article uses",
+      "run": ["kubectl", "create", "namespace", "demo"]
+    },
+    {
+      "say": "apply the article's ServiceAccount, Role and RoleBinding",
+      "run": ["kubectl", "apply", "-f", "rbac.yaml"],
+      "expect": {"contains": ["serviceaccount/coding-agent created", "role.rbac.authorization.k8s.io/coding-agent-read created", "rolebinding.rbac.authorization.k8s.io/coding-agent-read created"]}
+    },
+    {
+      "say": "create a Deployment in demo as the target of the denied-write test",
+      "run": ["kubectl", "create", "deployment", "web", "-n", "demo", "--image=example.com/web:1.0"]
+    },
+    {
+      "say": "the ServiceAccount may get pods in demo: kubectl auth can-i answers yes",
+      "kind": "article",
+      "run": ["kubectl", "auth", "can-i", "get", "pods", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"equals": "yes"}
+    },
+    {
+      "say": "the ServiceAccount may get pod logs: can-i with --subresource=log answers yes",
+      "kind": "article",
+      "run": ["kubectl", "auth", "can-i", "get", "pods", "--subresource=log", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"equals": "yes"}
+    },
+    {
+      "say": "the ServiceAccount may not get secrets in demo: can-i answers no (and exits 1, as the article notes the quiet form does)",
+      "kind": "article",
+      "run": ["kubectl", "auth", "can-i", "get", "secrets", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"exit": 1, "equals": "no"}
+    },
+    {
+      "say": "the ServiceAccount may not create pods in demo: can-i answers no (and exits 1)",
+      "kind": "article",
+      "run": ["kubectl", "auth", "can-i", "create", "pods", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"exit": 1, "equals": "no"}
+    },
+    {
+      "say": "the ServiceAccount may not delete deployments in demo: can-i answers no (and exits 1)",
+      "kind": "article",
+      "run": ["kubectl", "auth", "can-i", "delete", "deployments", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"exit": 1, "equals": "no"}
+    },
+    {
+      "say": "the Role grants nothing outside demo, so getting pods in kube-system answers no (and exits 1)",
+      "kind": "article",
+      "run": ["kubectl", "auth", "can-i", "get", "pods", "-n", "kube-system", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"exit": 1, "equals": "no"}
+    },
+    {
+      "say": "auth can-i --list shows the pods and deployments grants and no secrets grant",
+      "kind": "article",
+      "run": ["kubectl", "auth", "can-i", "--list", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"contains": ["pods", "deployments"], "absent": ["secrets"]}
+    },
+    {
+      "say": "the agent's write attempt as the ServiceAccount is refused by the API server",
+      "kind": "article",
+      "run": ["kubectl", "delete", "deployment", "web", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
+      "expect": {"exit": 1, "contains": ["forbidden"]}
+    },
+    {
+      "say": "the Deployment web is unchanged after the denied write",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-n", "demo", "-o", "jsonpath={.metadata.name}"],
+      "expect": {"equals": "web"}
+    }
+  ]
+}
