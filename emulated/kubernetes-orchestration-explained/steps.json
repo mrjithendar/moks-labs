@@ -1,0 +1,226 @@
+{
+  "nodes": 2,
+  "steps": [
+    {
+      "say": "apply the web Deployment with three replicas",
+      "run": ["kubectl", "apply", "-f", "web.yaml"]
+    },
+    {
+      "say": "the Deployment runs three ready Pods",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.readyReplicas}"],
+      "within": 30,
+      "expect": {"equals": "3"}
+    },
+    {
+      "say": "the Pods sit on the nodes the scheduler chose, on a cluster with two worker nodes",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "wide"],
+      "expect": {"contains": ["web"]}
+    },
+    {
+      "say": "pick one web Pod to delete",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[0].metadata.name}"],
+      "keep": "pod1"
+    },
+    {
+      "say": "delete that Pod",
+      "run": ["kubectl", "delete", "pod", "$pod1"]
+    },
+    {
+      "say": "a replacement Pod appears under a new name: the deleted Pod's name is gone from the list",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[*].metadata.name}"],
+      "within": 30,
+      "expect": {"absent": ["$pod1"]}
+    },
+    {
+      "say": "the ReplicaSet has created the replacement, so three Pods are ready again",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.readyReplicas}"],
+      "within": 30,
+      "expect": {"equals": "3"}
+    },
+    {
+      "say": "find the node that one web Pod runs on",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[0].spec.nodeName}"],
+      "keep": "node1"
+    },
+    {
+      "say": "drain that node, skipping DaemonSet-managed Pods",
+      "run": ["kubectl", "drain", "--ignore-daemonsets", "$node1"]
+    },
+    {
+      "say": "the drained node is marked cordoned: unschedulable is true",
+      "kind": "article",
+      "run": ["kubectl", "get", "node", "$node1", "-o", "jsonpath={.spec.unschedulable}"],
+      "expect": {"equals": "true"},
+      "keep": "cordon_state"
+    },
+    {
+      "say": "no web Pod is left on the drained node",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[*].spec.nodeName}"],
+      "within": 30,
+      "expect": {"absent": ["$node1"]}
+    },
+    {
+      "say": "the evicted Pods were rescheduled to a node that still accepts Pods, so three are ready again",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.readyReplicas}"],
+      "within": 30,
+      "expect": {"equals": "3"}
+    },
+    {
+      "say": "resume scheduling on the drained node",
+      "run": ["kubectl", "uncordon", "$node1"]
+    },
+    {
+      "say": "after uncordon the node no longer reports unschedulable, so it accepts Pods again",
+      "kind": "article",
+      "run": ["kubectl", "get", "node", "$node1", "-o", "jsonpath={.spec.unschedulable}"],
+      "expect": {"differs_from": "cordon_state"}
+    },
+    {
+      "say": "create a PodDisruptionBudget that requires all three web Pods to stay available",
+      "run": ["kubectl", "apply", "-f", "pdb.yaml"]
+    },
+    {
+      "say": "find the node the web Pods now run on",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[0].spec.nodeName}"],
+      "keep": "node2"
+    },
+    {
+      "say": "draining that node never completes: the tool retries the evictions until its timeout is reached and exits 1",
+      "kind": "article",
+      "run": ["kubectl", "drain", "--ignore-daemonsets", "--timeout=30s", "$node2"],
+      "within": 100,
+      "expect": {"exit": 1}
+    },
+    {
+      "say": "the PodDisruptionBudget refused the eviction, so the web Pods are still there and still three ready",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.readyReplicas}"],
+      "within": 30,
+      "expect": {"equals": "3"}
+    },
+    {
+      "say": "the pods are still on the node the drain tried to empty",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[*].spec.nodeName}"],
+      "expect": {"contains": ["$node2"]}
+    },
+    {
+      "say": "uncordon the node again",
+      "run": ["kubectl", "uncordon", "$node2"]
+    },
+    {
+      "say": "remove the PodDisruptionBudget",
+      "run": ["kubectl", "delete", "pdb", "web-pdb"]
+    },
+    {
+      "say": "apply the Deployment with the nonexistent image tag, a lower progress deadline as the article suggests for a test, and a Pod that never becomes ready in place of the unpullable image",
+      "run": ["kubectl", "apply", "-f", "web-bad.yaml"]
+    },
+    {
+      "say": "the rolling update is bounded to one extra Pod: 4 Pods exist, 1 updated, and the 3 old Pods stay ready",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.replicas},{.status.readyReplicas},{.status.updatedReplicas}"],
+      "within": 30,
+      "expect": {"equals": "4,3,1"}
+    },
+    {
+      "say": "rollout status waits and prints 'Waiting for rollout to finish', then exits with status 1 once the progress deadline is exceeded",
+      "kind": "article",
+      "run": ["kubectl", "rollout", "status", "deployment/web"],
+      "within": 90,
+      "expect": {"exit": 1, "contains": ["Waiting for deployment", "rollout to finish", "exceeded its progress deadline"]}
+    },
+    {
+      "say": "the Deployment's conditions show Progressing with status False and reason ProgressDeadlineExceeded",
+      "kind": "article",
+      "run": ["kubectl", "describe", "deployment", "web"],
+      "expect": {"contains": ["Progressing", "False", "ProgressDeadlineExceeded"]}
+    },
+    {
+      "say": "Kubernetes takes no other action: the stalled Deployment still runs 1 bad Pod and 3 old ready Pods",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.replicas},{.status.readyReplicas},{.status.updatedReplicas}"],
+      "expect": {"equals": "4,3,1"}
+    },
+    {
+      "say": "the rollout history lists both revisions kept for this Deployment",
+      "kind": "article",
+      "run": ["kubectl", "rollout", "history", "deployment/web"],
+      "expect": {"contains": ["REVISION"]}
+    },
+    {
+      "say": "revision 2 shows the Pod template with the nonexistent image tag",
+      "kind": "article",
+      "run": ["kubectl", "rollout", "history", "deployment/web", "--revision=2"],
+      "expect": {"contains": ["nginx:no-such-tag"]}
+    },
+    {
+      "say": "scale the stalled Deployment to four replicas",
+      "run": ["kubectl", "scale", "deployment/web", "--replicas=4"]
+    },
+    {
+      "say": "roll back to the previous revision",
+      "run": ["kubectl", "rollout", "undo", "deployment/web"]
+    },
+    {
+      "say": "the undo restores the Pod template but not the replica count: four Pods are ready",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.readyReplicas}"],
+      "within": 60,
+      "expect": {"equals": "4"}
+    },
+    {
+      "say": "the Pod template's image is back to nginx:1.27",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.spec.template.spec.containers[0].image}"],
+      "expect": {"equals": "nginx:1.27"}
+    },
+    {
+      "say": "rollout status now reports the rollout completed successfully and exits with status 0",
+      "kind": "article",
+      "run": ["kubectl", "rollout", "status", "deployment/web"],
+      "within": 60,
+      "expect": {"contains": ["successfully rolled out"]}
+    },
+    {
+      "say": "record the revision list before scaling",
+      "run": ["kubectl", "rollout", "history", "deployment/web"],
+      "keep": "history_before_scale"
+    },
+    {
+      "say": "pick a Pod that exists now",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[0].metadata.name}"],
+      "keep": "keptpod"
+    },
+    {
+      "say": "scale the Deployment to five replicas",
+      "run": ["kubectl", "scale", "deployment/web", "--replicas=5"]
+    },
+    {
+      "say": "scaling does not trigger a rollout: the revision list is unchanged",
+      "kind": "article",
+      "run": ["kubectl", "rollout", "history", "deployment/web"],
+      "expect": {"same_as": "history_before_scale"}
+    },
+    {
+      "say": "the Deployment now has five ready replicas",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.readyReplicas}"],
+      "within": 60,
+      "expect": {"equals": "5"}
+    },
+    {
+      "say": "the existing Pods were not replaced: the Pod picked before the scale-up is still there",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[*].metadata.name}"],
+      "within": 30,
+      "expect": {"contains": ["$keptpod"]}
+    }
+  ]
+}

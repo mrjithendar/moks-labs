@@ -1,0 +1,20 @@
+{
+  "id": "kubernetes-orchestration-explained",
+  "title": "Kubernetes orchestration: Pod replacement, node drain, a PDB-blocked drain and a stalled rollout, on an emulated Kubernetes",
+  "articles": [
+    "kubernetes-orchestration-explained"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 4,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
