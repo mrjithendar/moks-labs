@@ -1,0 +1,20 @@
+{
+  "id": "the-hardening-baseline-i-apply-to-my-k3s-cluster-a-fcc4176",
+  "title": "Pod Security modes, a bad Deployment's missing replicas, NetworkPolicy listing and RBAC rights, on an emulated Kubernetes",
+  "articles": [
+    "the-hardening-baseline-i-apply-to-my-k3s-cluster-and-what-it-caught"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 5,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}

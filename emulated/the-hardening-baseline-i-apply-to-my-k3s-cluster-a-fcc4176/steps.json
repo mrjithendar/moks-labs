@@ -1,0 +1,106 @@
+{"nodes": 2, "steps": [
+  {
+    "say": "create the namespace used throughout the test",
+    "run": ["kubectl", "create", "namespace", "my-namespace"],
+    "expect": {"contains": ["namespace/my-namespace created"]}
+  },
+  {
+    "say": "create the service account, role, role binding and cluster role binding",
+    "run": ["kubectl", "apply", "-f", "rbac.yaml"],
+    "expect": {"contains": ["serviceaccount/my-serviceaccount created", "clusterrolebinding.rbac.authorization.k8s.io/my-serviceaccount-view created"]}
+  },
+  {
+    "say": "the article labels the namespace warn and audit restricted",
+    "kind": "article",
+    "run": ["kubectl", "label", "--overwrite", "namespace", "my-namespace", "pod-security.kubernetes.io/warn=restricted", "pod-security.kubernetes.io/audit=restricted"],
+    "expect": {"contains": ["namespace/my-namespace labeled"]}
+  },
+  {
+    "say": "with warn and audit restricted a violating pod is still created and the user sees a warning",
+    "kind": "article",
+    "run": ["kubectl", "apply", "-f", "pod-bad.yaml"],
+    "expect": {"contains": ["pod/bad-pod created", "Warning"]}
+  },
+  {
+    "say": "delete the violating pod",
+    "run": ["kubectl", "delete", "pod", "bad-pod", "-n", "my-namespace"],
+    "expect": {"contains": ["deleted"]}
+  },
+  {
+    "say": "the article moves the namespace to enforce restricted",
+    "kind": "article",
+    "run": ["kubectl", "label", "--overwrite", "namespace", "my-namespace", "pod-security.kubernetes.io/enforce=restricted"],
+    "expect": {"contains": ["namespace/my-namespace labeled"]}
+  },
+  {
+    "say": "a pod that violates the restricted standard is rejected under enforce",
+    "kind": "article",
+    "run": ["kubectl", "apply", "-f", "pod-bad.yaml"],
+    "expect": {"exit": 1, "contains": ["Forbidden", "violates PodSecurity"]}
+  },
+  {
+    "say": "a Deployment whose template violates the standard is still accepted, with a warning: warn checks workload resources, enforce only the pods they create",
+    "kind": "article",
+    "run": ["kubectl", "apply", "-f", "deploy-bad.yaml"],
+    "expect": {"contains": ["deployment.apps/bad-deploy created", "Warning"]}
+  },
+  {
+    "say": "the Deployment's ReplicaSet fails to create pods and no replicas appear",
+    "kind": "article",
+    "run": ["kubectl", "get", "events", "-n", "my-namespace", "-o", "custom-columns=REASON:.reason,MESSAGE:.message"],
+    "within": 60,
+    "expect": {"contains": ["FailedCreate", "violates PodSecurity"]}
+  },
+  {
+    "say": "delete the bad Deployment",
+    "run": ["kubectl", "delete", "deployment", "bad-deploy", "-n", "my-namespace"],
+    "expect": {"contains": ["deleted"]}
+  },
+  {
+    "say": "the article's default-deny and allow-dns NetworkPolicies are applied to the namespace",
+    "kind": "article",
+    "run": ["kubectl", "apply", "-f", "netpol.yaml"],
+    "expect": {"contains": ["networkpolicy.networking.k8s.io/default-deny-all created", "networkpolicy.networking.k8s.io/allow-dns created"]}
+  },
+  {
+    "say": "kubectl get networkpolicy -A lists the policies that are written down",
+    "kind": "article",
+    "run": ["kubectl", "get", "networkpolicy", "-A", "-o", "custom-columns=NS:.metadata.namespace,NAME:.metadata.name"],
+    "expect": {"contains": ["my-namespace", "default-deny-all", "allow-dns"]}
+  },
+  {
+    "say": "kubectl get clusterrolebindings -o wide shows which subjects hold cluster-wide roles",
+    "kind": "article",
+    "run": ["kubectl", "get", "clusterrolebindings", "-o", "wide"],
+    "expect": {"contains": ["my-serviceaccount-view", "my-namespace/my-serviceaccount"]}
+  },
+  {
+    "say": "kubectl auth can-i --list shows what the service account may do in its own namespace",
+    "kind": "article",
+    "run": ["kubectl", "auth", "can-i", "--list", "--as", "system:serviceaccount:my-namespace:my-serviceaccount", "-n", "my-namespace"],
+    "expect": {"contains": ["pods", "get", "list"]}
+  },
+  {
+    "say": "the service account cannot create pods: RBAC says who may create pods, not what kind",
+    "kind": "article",
+    "run": ["kubectl", "auth", "can-i", "create", "pods", "--as", "system:serviceaccount:my-namespace:my-serviceaccount", "-n", "my-namespace"],
+    "expect": {"exit": 1, "equals": "no"}
+  },
+  {
+    "say": "create two restricted-compliant pods, one with automountServiceAccountToken true in its own spec",
+    "run": ["kubectl", "apply", "-f", "pod-good.yaml"],
+    "expect": {"contains": ["pod/quiet-pod created", "pod/token-pod created"]}
+  },
+  {
+    "say": "the service account is stored with automountServiceAccountToken false, so its pods get no token by default",
+    "kind": "article",
+    "run": ["kubectl", "get", "serviceaccount", "my-serviceaccount", "-n", "my-namespace", "-o", "jsonpath={.automountServiceAccountToken}"],
+    "expect": {"equals": "false"}
+  },
+  {
+    "say": "setting automountServiceAccountToken true in the pod's own spec wins over the service account's false",
+    "kind": "article",
+    "run": ["kubectl", "get", "pod", "token-pod", "-n", "my-namespace", "-o", "jsonpath={.spec.automountServiceAccountToken}"],
+    "expect": {"equals": "true"}
+  }
+]}
