@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: burstable-example
+spec:
+  containers:
+    - name: app
+      image: registry.example.com/app:1.0.0
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: besteffort-example
+spec:
+  containers:
+    - name: app
+      image: registry.example.com/app:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fill-a
+spec:
+  containers:
+    - name: app
+      image: registry.example.com/app:1.0.0
+      resources:
+        requests:
+          cpu: "1000m"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fill-b
+spec:
+  containers:
+    - name: app
+      image: registry.example.com/app:1.0.0
+      resources:
+        requests:
+          cpu: "1000m"
