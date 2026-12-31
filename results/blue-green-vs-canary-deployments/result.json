@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/blue-green-vs-canary-deployments",
+  "test": "blue-green-vs-canary-deployments",
+  "run": 1,
+  "passed": true,
+  "checks": 17,
+  "finishedAt": "2026-12-31T04:51:17.000Z",
+  "milliseconds": 54000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/f1e1e88f509c/emulated/blue-green-vs-canary-deployments",
+  "command": "python3 steps.py"
+}
