@@ -1,0 +1,181 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ci-job-1
+  namespace: runners
+  labels:
+    ci: docker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-1
+  topologySpreadConstraints:
+    - maxSkew: 2
+      minDomains: 4
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          ci: docker
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ci-job-2
+  namespace: runners
+  labels:
+    ci: docker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-1
+  topologySpreadConstraints:
+    - maxSkew: 2
+      minDomains: 4
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          ci: docker
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ci-job-3
+  namespace: runners
+  labels:
+    ci: docker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-2
+  topologySpreadConstraints:
+    - maxSkew: 2
+      minDomains: 4
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          ci: docker
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ci-job-4
+  namespace: runners
+  labels:
+    ci: docker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-2
+  topologySpreadConstraints:
+    - maxSkew: 2
+      minDomains: 4
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          ci: docker
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ci-job-5
+  namespace: runners
+  labels:
+    ci: docker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-3
+  topologySpreadConstraints:
+    - maxSkew: 2
+      minDomains: 4
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          ci: docker
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ci-job-6
+  namespace: runners
+  labels:
+    ci: docker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-3
+  topologySpreadConstraints:
+    - maxSkew: 2
+      minDomains: 4
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          ci: docker
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ci-job-7
+  namespace: runners
+  labels:
+    ci: docker
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-1
+  topologySpreadConstraints:
+    - maxSkew: 2
+      minDomains: 4
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          ci: docker
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

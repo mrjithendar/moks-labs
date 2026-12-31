@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: runner-dind-sum
+  namespace: runners
+spec:
+  restartPolicy: Never
+  initContainers:
+    - name: dind
+      image: example.com/runners/docker:dind
+      restartPolicy: Always
+      resources:
+        requests:
+          cpu: "1"
+          memory: 64Mi
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 1500m
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: runner-dind-fits
+  namespace: runners
+spec:
+  restartPolicy: Never
+  initContainers:
+    - name: dind
+      image: example.com/runners/docker:dind
+      restartPolicy: Always
+      resources:
+        requests:
+          cpu: 500m
+          memory: 64Mi
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: "1"
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: runner-init-large
+  namespace: runners
+spec:
+  restartPolicy: Never
+  initContainers:
+    - name: setup
+      image: example.com/runners/setup:1.0
+      resources:
+        requests:
+          cpu: "2"
+          memory: 64Mi
+  containers:
+    - name: runner
+      image: example.com/runners/actions-runner:2.321.0
+      resources:
+        requests:
+          cpu: 1500m
+          memory: 64Mi
