@@ -1,0 +1,44 @@
+{"nodes": 2, "steps": [
+  {
+    "say": "prepare the ClusterRoleBinding that names the prefixed group",
+    "run": ["kubectl", "apply", "-f", "binding.yaml"]
+  },
+  {
+    "say": "a member of oidc:engineering, bound to view, may list pods",
+    "kind": "article",
+    "run": ["kubectl", "auth", "can-i", "list", "pods", "-n", "default", "--as=alice", "--as-group=oidc:engineering"],
+    "expect": {"exit": 0, "contains": ["yes"]}
+  },
+  {
+    "say": "the view role allows reading pods but not deleting them",
+    "kind": "article",
+    "run": ["kubectl", "auth", "can-i", "delete", "pods", "-n", "default", "--as=alice", "--as-group=oidc:engineering"],
+    "expect": {"exit": 1, "contains": ["no"]}
+  },
+  {
+    "say": "the same user without the group is denied",
+    "kind": "article",
+    "run": ["kubectl", "auth", "can-i", "list", "pods", "-n", "default", "--as=alice"],
+    "expect": {"exit": 1, "contains": ["no"]}
+  },
+  {
+    "say": "remove the correct binding so only the mistaken one remains",
+    "run": ["kubectl", "delete", "clusterrolebinding", "oidc-engineering-view"]
+  },
+  {
+    "say": "prepare a binding that names the unprefixed group, the mistake the article warns about",
+    "run": ["kubectl", "apply", "-f", "mistake.yaml"]
+  },
+  {
+    "say": "a token group oidc:engineering is denied by a binding that names only engineering",
+    "kind": "article",
+    "run": ["kubectl", "auth", "can-i", "list", "pods", "-n", "default", "--as=alice", "--as-group=oidc:engineering"],
+    "expect": {"exit": 1, "contains": ["no"]}
+  },
+  {
+    "say": "the mistaken binding still grants the plain group name engineering",
+    "kind": "open",
+    "run": ["kubectl", "auth", "can-i", "list", "pods", "-n", "default", "--as=alice", "--as-group=engineering"],
+    "expect": {"exit": 0, "contains": ["yes"]}
+  }
+]}
