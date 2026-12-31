@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/kubernetes-resource-requests-and-limits",
+  "test": "kubernetes-resource-requests-and-limits",
+  "run": 1,
+  "passed": true,
+  "checks": 8,
+  "finishedAt": "2026-12-31T16:56:19.000Z",
+  "milliseconds": 52000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/ac87a26d6cc7/emulated/kubernetes-resource-requests-and-limits",
+  "command": "python3 steps.py"
+}
