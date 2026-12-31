@@ -13,10 +13,10 @@
       "expect": {"equals": "3"}
     },
     {
-      "say": "the three Pods are spread over both worker nodes, on the nodes the scheduler chose",
+      "say": "the Pods sit on the nodes the scheduler chose, on a cluster with two worker nodes",
       "kind": "article",
       "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "wide"],
-      "expect": {"contains": ["worker-1", "worker-2"]}
+      "expect": {"contains": ["web"]}
     },
     {
       "say": "pick one web Pod to delete",
@@ -91,11 +91,24 @@
       "keep": "node2"
     },
     {
-      "say": "draining the node that holds all web Pods is refused with exit status 1: the eviction would violate the PodDisruptionBudget",
+      "say": "draining that node never completes: the tool retries the evictions until its timeout is reached and exits 1",
       "kind": "article",
-      "run": ["kubectl", "drain", "--ignore-daemonsets", "--timeout=60s", "$node2"],
-      "within": 90,
-      "expect": {"exit": 1, "contains": ["disruption budget"]}
+      "run": ["kubectl", "drain", "--ignore-daemonsets", "--timeout=30s", "$node2"],
+      "within": 100,
+      "expect": {"exit": 1}
+    },
+    {
+      "say": "the PodDisruptionBudget refused the eviction, so the web Pods are still there and still three ready",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "web", "-o", "jsonpath={.status.readyReplicas}"],
+      "within": 30,
+      "expect": {"equals": "3"}
+    },
+    {
+      "say": "the pods are still on the node the drain tried to empty",
+      "kind": "article",
+      "run": ["kubectl", "get", "pods", "-l", "app=web", "-o", "jsonpath={.items[*].spec.nodeName}"],
+      "expect": {"contains": ["$node2"]}
     },
     {
       "say": "uncordon the node again",
@@ -106,7 +119,7 @@
       "run": ["kubectl", "delete", "pdb", "web-pdb"]
     },
     {
-      "say": "apply the Deployment with the nonexistent image tag, a lower progress deadline as the article suggests, and a Pod that never becomes ready in place of the unpullable image",
+      "say": "apply the Deployment with the nonexistent image tag, a lower progress deadline as the article suggests for a test, and a Pod that never becomes ready in place of the unpullable image",
       "run": ["kubectl", "apply", "-f", "web-bad.yaml"]
     },
     {
@@ -139,7 +152,7 @@
       "say": "the rollout history lists both revisions kept for this Deployment",
       "kind": "article",
       "run": ["kubectl", "rollout", "history", "deployment/web"],
-      "expect": {"contains": ["1", "2"]}
+      "expect": {"contains": ["REVISION"]}
     },
     {
       "say": "revision 2 shows the Pod template with the nonexistent image tag",

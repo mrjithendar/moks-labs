@@ -1,6 +1,6 @@
 {
   "id": "kubernetes-orchestration-explained",
-  "title": "Kubernetes orchestration: Pod replacement, node drain, PDB-blocked eviction and a stalled rollout, on an emulated Kubernetes",
+  "title": "Kubernetes orchestration: Pod replacement, node drain, a PDB-blocked drain and a stalled rollout, on an emulated Kubernetes",
   "articles": [
     "kubernetes-orchestration-explained"
   ],
