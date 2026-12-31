@@ -27,28 +27,28 @@
       "expect": {"equals": "yes"}
     },
     {
-      "say": "the ServiceAccount may not get secrets in demo: can-i answers no",
+      "say": "the ServiceAccount may not get secrets in demo: can-i answers no (and exits 1, as the article notes the quiet form does)",
       "kind": "article",
       "run": ["kubectl", "auth", "can-i", "get", "secrets", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
-      "expect": {"equals": "no"}
+      "expect": {"exit": 1, "equals": "no"}
     },
     {
-      "say": "the ServiceAccount may not create pods in demo: can-i answers no",
+      "say": "the ServiceAccount may not create pods in demo: can-i answers no (and exits 1)",
       "kind": "article",
       "run": ["kubectl", "auth", "can-i", "create", "pods", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
-      "expect": {"equals": "no"}
+      "expect": {"exit": 1, "equals": "no"}
     },
     {
-      "say": "the ServiceAccount may not delete deployments in demo: can-i answers no",
+      "say": "the ServiceAccount may not delete deployments in demo: can-i answers no (and exits 1)",
       "kind": "article",
       "run": ["kubectl", "auth", "can-i", "delete", "deployments", "-n", "demo", "--as=system:serviceaccount:demo:coding-agent"],
-      "expect": {"equals": "no"}
+      "expect": {"exit": 1, "equals": "no"}
     },
     {
-      "say": "the Role grants nothing outside demo, so getting pods in kube-system answers no",
+      "say": "the Role grants nothing outside demo, so getting pods in kube-system answers no (and exits 1)",
       "kind": "article",
       "run": ["kubectl", "auth", "can-i", "get", "pods", "-n", "kube-system", "--as=system:serviceaccount:demo:coding-agent"],
-      "expect": {"equals": "no"}
+      "expect": {"exit": 1, "equals": "no"}
     },
     {
       "say": "auth can-i --list shows the pods and deployments grants and no secrets grant",
