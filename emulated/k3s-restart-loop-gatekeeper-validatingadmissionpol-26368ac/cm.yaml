@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smoke
+  namespace: shop
+data:
+  key: value
