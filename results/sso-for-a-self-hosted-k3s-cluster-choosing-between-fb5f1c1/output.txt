@@ -1,0 +1,30 @@
+Downloaded for this run, each against a fixed SHA-256, and removed at its end: etcd, kube-apiserver, kube-controller-manager, kube-scheduler, kwok, stages.yaml.
+Kubernetes v1.37.4: an API server and its store on this machine, without nodes or containers.
+Emulated nodes (KWOK v0.8.0): worker-1, worker-2. The control plane is real; nothing runs inside a pod.
+        $ kubectl apply -f binding.yaml
+        | clusterrolebinding.rbac.authorization.k8s.io/oidc-engineering-view created
+        prepare the ClusterRoleBinding that names the prefixed group
+        $ kubectl auth can-i list pods -n default --as=alice --as-group=oidc:engineering
+        | yes
+ok      article  a member of oidc:engineering, bound to view, may list pods
+        $ kubectl auth can-i delete pods -n default --as=alice --as-group=oidc:engineering
+        | no
+ok      article  the view role allows reading pods but not deleting them
+        $ kubectl auth can-i list pods -n default --as=alice
+        | no
+ok      article  the same user without the group is denied
+        $ kubectl delete clusterrolebinding oidc-engineering-view
+        | clusterrolebinding.rbac.authorization.k8s.io "oidc-engineering-view" deleted
+        remove the correct binding so only the mistaken one remains
+        $ kubectl apply -f mistake.yaml
+        | clusterrolebinding.rbac.authorization.k8s.io/oidc-engineering-view-mistake created
+        prepare a binding that names the unprefixed group, the mistake the article warns about
+        $ kubectl auth can-i list pods -n default --as=alice --as-group=oidc:engineering
+        | no
+ok      article  a token group oidc:engineering is denied by a binding that names only engineering
+        $ kubectl auth can-i list pods -n default --as=alice --as-group=engineering
+        | yes
+ok      open     the mistaken binding still grants the plain group name engineering
+
+Not tested: anything inside a container, and what the kubelet, the network and storage do. The nodes and pods only play their part.
+Every check is as expected.

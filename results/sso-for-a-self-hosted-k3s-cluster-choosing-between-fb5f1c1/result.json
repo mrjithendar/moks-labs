@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/sso-for-a-self-hosted-k3s-cluster-choosing-between-dex-pinniped-keycloak-and",
+  "test": "sso-for-a-self-hosted-k3s-cluster-choosing-between-fb5f1c1",
+  "run": 1,
+  "passed": true,
+  "checks": 5,
+  "finishedAt": "2026-12-31T04:51:49.000Z",
+  "milliseconds": 17000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/2af0320f1009/emulated/sso-for-a-self-hosted-k3s-cluster-choosing-between-fb5f1c1",
+  "command": "python3 steps.py"
+}
