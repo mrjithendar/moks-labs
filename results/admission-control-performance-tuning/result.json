@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/admission-control-performance-tuning",
+  "test": "admission-control-performance-tuning",
+  "run": 1,
+  "passed": true,
+  "checks": 9,
+  "finishedAt": "2026-12-31T04:28:51.000Z",
+  "milliseconds": 68000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/333eb9044d69/emulated/admission-control-performance-tuning",
+  "command": "python3 steps.py"
+}
