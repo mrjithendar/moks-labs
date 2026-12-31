@@ -1,14 +1,14 @@
 # Checksum annotation change rolls a Deployment; a ConfigMap-only change does not, on an emulated Kubernetes
 
-**7 checks passed** in run 1.
+**7 checks passed** in run 2.
 
 | | |
 | --- | --- |
 | Article | [Pods still running the old ConfigMap? Checksum annotations, hashed names or a reloader](https://jithendar.com/blog/pods-still-running-the-old-configmap-checksum-annotations-hashed-names-or-a) |
-| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/1762dae649db/emulated/pods-still-running-the-old-configmap-checksum-anno-132352e) |
-| Finished | 2026-12-31 04:03:11 UTC |
+| Test | [its files, as they ran](https://github.com/mrjithendar/moks-labs/tree/c107af7f3786/emulated/pods-still-running-the-old-configmap-checksum-anno-132352e) |
+| Finished | 2026-12-31 05:35:08 UTC |
 | Ran on | Ubuntu 24.04 |
-| Took | 46.0 s |
+| Took | 38.0 s |
 | Tools | python3 3.12.3 |
 
 ## Command and output
