@@ -1,0 +1,20 @@
+{
+  "id": "blue-green-vs-canary-deployments",
+  "title": "Deployment rollout defaults, revisions, stalled rollouts and rollout undo and pause, on an emulated Kubernetes",
+  "articles": [
+    "blue-green-vs-canary-deployments"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 3,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
