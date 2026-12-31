@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/testing-a-multi-arch-container-image-locally-before-you-push-buildkit-qemu-and",
+  "test": "multi-arch-binary-checks",
+  "run": 6,
+  "passed": true,
+  "checks": 12,
+  "finishedAt": "2026-12-30T16:41:20.000Z",
+  "milliseconds": 35000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/4f6e3e15add3/multi-arch-binary-checks",
+  "command": "python3 test.py"
+}
