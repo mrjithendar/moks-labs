@@ -1,0 +1,16 @@
+{"nodes": 2, "steps": [
+{"say": "worker-1 is labeled drainlab=true so the article's deployment schedules its single pod there", "run": ["kubectl", "label", "node", "worker-1", "drainlab=true"], "expect": {"contains": ["labeled"]}},
+{"say": "the namespace, deployment and PDB from the article's drainlab.yaml are applied", "run": ["kubectl", "apply", "-f", "drainlab.yaml"], "expect": {"contains": ["poddisruptionbudget"]}},
+{"say": "the deployment's single pod becomes ready", "run": ["kubectl", "rollout", "status", "deployment/web", "-n", "drainlab"], "within": 60, "expect": {"contains": ["successfully rolled out"]}},
+{"say": "a DaemonSet is applied into the same namespace", "run": ["kubectl", "apply", "-f", "daemonset.yaml"], "expect": {"contains": ["daemonset"]}},
+{"say": "the DaemonSet's pods become ready on both nodes", "run": ["kubectl", "wait", "--for=condition=Ready", "pod", "-l", "app=web-ds", "-n", "drainlab", "--timeout=60s"], "within": 70, "expect": {"contains": ["condition met"]}},
+{"say": "draining worker-1 with --ignore-daemonsets --timeout=60s fails: the PDB rejects evicting the deployment's only pod", "kind": "article", "run": ["kubectl", "drain", "worker-1", "--ignore-daemonsets", "--timeout=60s"], "within": 120, "expect": {"exit": 1, "contains": ["disruption budget"]}},
+{"say": "after the blocked drain the node stays cordoned, shown as SchedulingDisabled", "kind": "article", "run": ["kubectl", "get", "node", "worker-1"], "expect": {"contains": ["SchedulingDisabled"]}},
+{"say": "after the blocked drain the web pod stays on worker-1", "kind": "article", "run": ["kubectl", "get", "pods", "-l", "app=web", "-n", "drainlab", "--field-selector", "spec.nodeName=worker-1", "-o", "custom-columns=POD:.metadata.name"], "within": 30, "expect": {"contains": ["web"]}},
+{"say": "the PDB is deleted so the eviction can be allowed", "run": ["kubectl", "delete", "pdb", "web-pdb", "-n", "drainlab"], "expect": {"contains": ["deleted"]}},
+{"say": "draining worker-1 again succeeds now that no budget blocks the eviction", "kind": "article", "run": ["kubectl", "drain", "worker-1", "--ignore-daemonsets", "--timeout=60s"], "within": 120, "expect": {"contains": ["evicted"]}},
+{"say": "after the successful drain no deployment pods remain on worker-1", "kind": "article", "run": ["kubectl", "get", "pods", "-l", "app=web", "-n", "drainlab", "--field-selector", "spec.nodeName=worker-1", "-o", "custom-columns=POD:.metadata.name"], "expect": {"absent": ["web"]}},
+{"say": "after the successful drain with --ignore-daemonsets the DaemonSet-managed pod remains on worker-1", "kind": "article", "run": ["kubectl", "get", "pods", "-l", "app=web-ds", "-n", "drainlab", "--field-selector", "spec.nodeName=worker-1", "-o", "custom-columns=POD:.metadata.name,OWNER:.metadata.ownerReferences[0].kind"], "expect": {"contains": ["DaemonSet"]}},
+{"say": "draining worker-2 without --ignore-daemonsets will not proceed because of the DaemonSet pod", "kind": "article", "run": ["kubectl", "drain", "worker-2", "--timeout=30s"], "within": 60, "expect": {"exit": 1, "contains": ["ignore-daemonsets"]}},
+{"say": "worker-2 is uncordoned again to clean up", "run": ["kubectl", "uncordon", "worker-2"], "expect": {"contains": ["uncordoned"]}}
+]}

@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: web-ds
+  namespace: drainlab
+spec:
+  selector:
+    matchLabels:
+      app: web-ds
+  template:
+    metadata:
+      labels:
+        app: web-ds
+    spec:
+      containers:
+        - name: web-ds
+          image: nginx
