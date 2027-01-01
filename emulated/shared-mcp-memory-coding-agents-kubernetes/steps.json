@@ -57,11 +57,11 @@
       "run": ["kubectl", "apply", "-f", "pdb-default.yaml"]
     },
     {
-      "say": "with no policy specified the behaviour corresponds to IfHealthyBudget, so the unhealthy pod still counts against the budget and no disruptions are allowed",
+      "say": "with no policy specified the behaviour corresponds to IfHealthyBudget, and with its only pod unhealthy the budget allows no disruption",
       "kind": "article",
-      "run": ["kubectl", "get", "pdb", "mcp-memory", "-o", "jsonpath={.status.allowedDisruptions}"],
+      "run": ["kubectl", "get", "pdb", "mcp-memory", "-o", "jsonpath={.status.disruptionsAllowed}/{.status.currentHealthy}/{.status.expectedPods}"],
       "within": 30,
-      "expect": {"equals": "0"}
+      "expect": {"equals": "0/0/1"}
     },
     {
       "say": "with the default IfHealthyBudget behaviour the drain waits for the unready pod instead of evicting it",
