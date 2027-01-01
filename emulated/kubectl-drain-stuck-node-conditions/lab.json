@@ -1,0 +1,20 @@
+{
+  "id": "kubectl-drain-stuck-node-conditions",
+  "title": "kubectl drain blocked by a PodDisruptionBudget, and what it leaves on the node, on an emulated Kubernetes",
+  "articles": [
+    "kubectl-drain-stuck-node-conditions"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 4,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
