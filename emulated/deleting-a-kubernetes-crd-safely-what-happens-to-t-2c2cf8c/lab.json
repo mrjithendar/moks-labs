@@ -1,0 +1,20 @@
+{
+  "id": "deleting-a-kubernetes-crd-safely-what-happens-to-t-2c2cf8c",
+  "title": "CRD deletion, finalizers and propagation policies, on an emulated Kubernetes",
+  "articles": [
+    "deleting-a-kubernetes-crd-safely-what-happens-to-the-cloud-resources-behind-it"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 4,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}
