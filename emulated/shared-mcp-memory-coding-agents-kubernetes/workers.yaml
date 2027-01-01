@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-memory-workers-headless
+spec:
+  clusterIP: None
+  selector:
+    app: mcp-memory-workers
+  ports:
+    - port: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mcp-memory-workers
+  labels:
+    app: mcp-memory-workers
+spec:
+  serviceName: mcp-memory-workers-headless
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: mcp-memory-workers
+  template:
+    metadata:
+      labels:
+        app: mcp-memory-workers
+    spec:
+      containers:
+        - name: worker
+          image: registry.example/mcp-memory:v1
+          ports:
+            - containerPort: 8080
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

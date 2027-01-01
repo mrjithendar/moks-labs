@@ -1,0 +1,114 @@
+{
+  "nodes": 2,
+  "steps": [
+    {
+      "say": "deploy the web replicas and their Service",
+      "run": ["kubectl", "apply", "-f", "web.yaml"]
+    },
+    {
+      "say": "the web replicas become ready",
+      "run": ["kubectl", "wait", "--for=condition=available", "deployment/mcp-web", "--timeout=90s"]
+    },
+    {
+      "say": "remember one ready pod of the old generation",
+      "run": ["kubectl", "get", "pods", "-l", "tier=web", "-o", "jsonpath={.items[0].metadata.name}"],
+      "keep": "firstpod"
+    },
+    {
+      "say": "start a rollout whose new pod never passes readiness",
+      "run": ["kubectl", "patch", "deployment", "mcp-web", "--type=strategic", "-p", "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"lab.example.com/outcome\":\"never-ready\"}},\"spec\":{\"containers\":[{\"name\":\"web\",\"image\":\"registry.example/mcp-memory:v2\"}]}}}}"]
+    },
+    {
+      "say": "with maxUnavailable 0 and maxSurge 1 old pods stay up until the replacement passes readiness, so both old pods remain ready and available while the new pod is not",
+      "kind": "article",
+      "run": ["kubectl", "get", "deployment", "mcp-web", "-o", "jsonpath={.status.replicas}/{.status.updatedReplicas}/{.status.readyReplicas}/{.status.availableReplicas}"],
+      "within": 60,
+      "expect": {"equals": "3/1/2/2"}
+    },
+    {
+      "say": "the Service never loses its ready endpoints during the stalled rollout",
+      "kind": "article",
+      "run": ["kubectl", "get", "endpoints", "mcp-memory", "-o", "jsonpath={.subsets[0].addresses[*].targetRef.name}"],
+      "within": 30,
+      "expect": {"contains": ["$firstpod"]}
+    },
+    {
+      "say": "remove the web deployment for the drain tests",
+      "run": ["kubectl", "delete", "deployment", "mcp-web"]
+    },
+    {
+      "say": "wait for the old web pods to be gone",
+      "run": ["kubectl", "get", "pods", "-l", "tier=web", "-o", "jsonpath={.items}"],
+      "within": 60,
+      "expect": {"equals": "[]"}
+    },
+    {
+      "say": "deploy one never-ready web pod pinned to worker-1",
+      "run": ["kubectl", "apply", "-f", "drain.yaml"]
+    },
+    {
+      "say": "the never-ready pod exists on the cluster",
+      "run": ["kubectl", "get", "pods", "-l", "tier=stuck", "-o", "jsonpath={.items[*].metadata.name}"],
+      "within": 30,
+      "expect": {"contains": ["stuck-web-"]}
+    },
+    {
+      "say": "apply the article's PodDisruptionBudget without unhealthyPodEvictionPolicy, as when no policy is specified",
+      "run": ["kubectl", "apply", "-f", "pdb-default.yaml"]
+    },
+    {
+      "say": "with no policy specified the behaviour corresponds to IfHealthyBudget, so the unhealthy pod still counts against the budget and no disruptions are allowed",
+      "kind": "article",
+      "run": ["kubectl", "get", "pdb", "mcp-memory", "-o", "jsonpath={.status.allowedDisruptions}"],
+      "within": 30,
+      "expect": {"equals": "0"}
+    },
+    {
+      "say": "with the default IfHealthyBudget behaviour the drain waits for the unready pod instead of evicting it",
+      "kind": "article",
+      "run": ["kubectl", "drain", "worker-1", "--ignore-daemonsets", "--delete-emptydir-data", "--timeout=45s"],
+      "expect": {"exit": 1, "contains": ["disruption"]}
+    },
+    {
+      "say": "remove the default-policy budget",
+      "run": ["kubectl", "delete", "pdb", "mcp-memory"]
+    },
+    {
+      "say": "apply the article's PodDisruptionBudget with unhealthyPodEvictionPolicy AlwaysAllow",
+      "run": ["kubectl", "apply", "-f", "pdb.yaml"]
+    },
+    {
+      "say": "with maxUnavailable 1 and unhealthyPodEvictionPolicy AlwaysAllow the drain completes even with the unready pod",
+      "kind": "article",
+      "run": ["kubectl", "drain", "worker-1", "--ignore-daemonsets", "--delete-emptydir-data", "--timeout=90s"],
+      "expect": {"contains": ["drained"]}
+    },
+    {
+      "say": "deploy the StatefulSet workers with their headless Service",
+      "run": ["kubectl", "apply", "-f", "workers.yaml"]
+    },
+    {
+      "say": "each worker gets its own volume claim",
+      "run": ["kubectl", "get", "pvc", "data-mcp-memory-workers-2", "-o", "jsonpath={.metadata.name}"],
+      "within": 30,
+      "expect": {"equals": "data-mcp-memory-workers-2"}
+    },
+    {
+      "say": "scale the workers down to one replica",
+      "run": ["kubectl", "scale", "statefulset", "mcp-memory-workers", "--replicas=1"]
+    },
+    {
+      "say": "only the first worker pod remains",
+      "kind": "open",
+      "run": ["kubectl", "get", "pods", "-l", "app=mcp-memory-workers", "-o", "jsonpath={.items[*].metadata.name}"],
+      "within": 60,
+      "expect": {"equals": "mcp-memory-workers-0"}
+    },
+    {
+      "say": "scaling the StatefulSet down does not delete its volumes by default",
+      "kind": "article",
+      "run": ["kubectl", "get", "pvc", "-o", "custom-columns=NAME:.metadata.name"],
+      "expect": {"contains": ["data-mcp-memory-workers-1", "data-mcp-memory-workers-2"]}
+    }
+  ]
+}
