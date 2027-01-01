@@ -3,7 +3,7 @@
 Compares the commands and code of one article with what it says about them:
 
 - With maxUnavailable 0 and maxSurge 1, old pods stay up, ready and available while a replacement never passes readiness, so the Service never loses its ready endpoints
-- With no unhealthyPodEvictionPolicy specified the default IfHealthyBudget makes an unhealthy pod count against the budget, so allowedDisruptions is 0 and a node drain waits for the unready pod instead of evicting it
+- With no unhealthyPodEvictionPolicy specified the default is IfHealthyBudget: while the only pod is unhealthy, disruptionsAllowed is 0 and a node drain waits for that pod instead of evicting it
 - With maxUnavailable 1 and unhealthyPodEvictionPolicy AlwaysAllow a node drain completes even with an unready pod
 - Scaling a StatefulSet down does not delete its volumes by default
 
