@@ -1,0 +1,20 @@
+{
+  "id": "shared-mcp-memory-coding-agents-kubernetes",
+  "title": "Rollout availability, PDB unhealthy-pod eviction during node drains, and StatefulSet volume retention, on an emulated Kubernetes",
+  "articles": [
+    "shared-mcp-memory-coding-agents-kubernetes"
+  ],
+  "needs": [
+    "kubectl",
+    "openssl"
+  ],
+  "minutes": 6,
+  "timeout_minutes": 10,
+  "min_free_gb": 1,
+  "run": [
+    [
+      "python3",
+      "steps.py"
+    ]
+  ]
+}

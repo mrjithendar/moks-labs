@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stuck-web
+  labels:
+    app: mcp-memory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-memory
+      tier: stuck
+  template:
+    metadata:
+      labels:
+        app: mcp-memory
+        tier: stuck
+      annotations:
+        lab.example.com/outcome: never-ready
+    spec:
+      nodeName: worker-1
+      containers:
+        - name: web
+          image: registry.example/mcp-memory:v1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: healthy-web
+  labels:
+    app: mcp-memory
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-memory
+      tier: healthy
+  template:
+    metadata:
+      labels:
+        app: mcp-memory
+        tier: healthy
+    spec:
+      nodeName: worker-2
+      containers:
+        - name: web
+          image: registry.example/mcp-memory:v1
