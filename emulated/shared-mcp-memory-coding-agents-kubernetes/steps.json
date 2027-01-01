@@ -43,23 +43,21 @@
       "expect": {"equals": "[]"}
     },
     {
-      "say": "deploy one never-ready pod pinned to worker-1 and two healthy pods pinned to worker-2",
+      "say": "deploy one never-ready web pod pinned to worker-1",
       "run": ["kubectl", "apply", "-f", "drain.yaml"]
     },
     {
-      "say": "the healthy pods become ready",
-      "run": ["kubectl", "wait", "--for=condition=available", "deployment/healthy-web", "--timeout=90s"]
+      "say": "the never-ready pod exists on the cluster",
+      "run": ["kubectl", "get", "pods", "-l", "tier=stuck", "-o", "jsonpath={.items[*].metadata.name}"],
+      "within": 30,
+      "expect": {"contains": ["stuck-web-"]}
     },
     {
-      "say": "apply the article's PodDisruptionBudget",
-      "run": ["kubectl", "apply", "-f", "pdb.yaml"]
+      "say": "apply the article's PodDisruptionBudget without unhealthyPodEvictionPolicy, as when no policy is specified",
+      "run": ["kubectl", "apply", "-f", "pdb-default.yaml"]
     },
     {
-      "say": "remove the eviction policy so the default applies, as when no policy is specified",
-      "run": ["kubectl", "patch", "pdb", "mcp-memory", "--type=json", "-p", "[{\"op\":\"remove\",\"path\":\"/spec/unhealthyPodEvictionPolicy\"}]"]
-    },
-    {
-      "say": "with no policy specified the unready pod still counts against the budget, so no disruptions are allowed",
+      "say": "with no policy specified the behaviour corresponds to IfHealthyBudget, so the unhealthy pod still counts against the budget and no disruptions are allowed",
       "kind": "article",
       "run": ["kubectl", "get", "pdb", "mcp-memory", "-o", "jsonpath={.status.allowedDisruptions}"],
       "within": 30,
@@ -72,8 +70,12 @@
       "expect": {"exit": 1, "contains": ["disruption"]}
     },
     {
-      "say": "set unhealthyPodEvictionPolicy back to AlwaysAllow as in the article",
-      "run": ["kubectl", "patch", "pdb", "mcp-memory", "--type=merge", "-p", "{\"spec\":{\"unhealthyPodEvictionPolicy\":\"AlwaysAllow\"}}"]
+      "say": "remove the default-policy budget",
+      "run": ["kubectl", "delete", "pdb", "mcp-memory"]
+    },
+    {
+      "say": "apply the article's PodDisruptionBudget with unhealthyPodEvictionPolicy AlwaysAllow",
+      "run": ["kubectl", "apply", "-f", "pdb.yaml"]
     },
     {
       "say": "with maxUnavailable 1 and unhealthyPodEvictionPolicy AlwaysAllow the drain completes even with the unready pod",
