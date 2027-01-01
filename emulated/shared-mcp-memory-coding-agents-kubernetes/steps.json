@@ -53,6 +53,12 @@
       "expect": {"contains": ["stuck-web-"]}
     },
     {
+      "say": "that pod is running, because a drain always evicts a pod that is still pending",
+      "run": ["kubectl", "get", "pods", "-l", "tier=stuck", "-o", "jsonpath={.items[*].status.phase}"],
+      "within": 60,
+      "expect": {"equals": "Running"}
+    },
+    {
       "say": "apply the article's PodDisruptionBudget without unhealthyPodEvictionPolicy, as when no policy is specified",
       "run": ["kubectl", "apply", "-f", "pdb-default.yaml"]
     },
