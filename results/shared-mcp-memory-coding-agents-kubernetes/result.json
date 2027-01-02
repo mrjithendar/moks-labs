@@ -1,0 +1,15 @@
+{
+  "article": "https://jithendar.com/blog/shared-mcp-memory-coding-agents-kubernetes",
+  "test": "shared-mcp-memory-coding-agents-kubernetes",
+  "run": 6,
+  "passed": true,
+  "checks": 7,
+  "finishedAt": "2027-01-01T16:53:18.000Z",
+  "milliseconds": 95000,
+  "system": "Ubuntu 24.04",
+  "tools": {
+    "python3": "3.12.3"
+  },
+  "code": "https://github.com/mrjithendar/moks-labs/tree/cd10f4d9e1db/emulated/shared-mcp-memory-coding-agents-kubernetes",
+  "command": "python3 steps.py"
+}
